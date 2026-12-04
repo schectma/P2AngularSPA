@@ -1,0 +1,5 @@
+- Create feature branches from main
+- Open PRs for all changes
+- Reference user stories in PRs
+- Ensure tests pass before requesting review
+- Squash commits before merge
