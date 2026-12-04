@@ -6,7 +6,7 @@
 
 |     |     |     |     |     |
 | --- | --- | --- | --- | --- | 
-| Team Members | Jaylen Davis | Richard Hurley | Richard Hurley | Alex Schectman |
+| Team Members | Jaylen Davis | Richard Hurley | Diego Medina | Alex Schectman |
 | Ownership | --- | --- | --- | --- |
 
 ---
