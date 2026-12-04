@@ -71,6 +71,9 @@ Primary project goals:
 - Produce maintainable, testable, and well-documented code.
 - Collaborate effectively within a shared Git repository.
 
+Start date: 2026-12-04
+End/due date: 2026-12-15
+
 ## Architectural Expectations
 
 Follow a layered architecture:
