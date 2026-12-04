@@ -3,7 +3,11 @@
 **Revision:** 261204
 **Effective Date:** 2026-12-04
 **Project:** P2 Angular SPA
-**Team Members:** Alex Schectman,
+
+|     |     |     |     |     |
+| --- | --- | --- | --- | --- | 
+| Team Members | Jaylen Davis | Richard Hurley | Richard Hurley | Alex Schectman |
+| Ownership | --- | --- | --- | --- |
 
 ---
 
