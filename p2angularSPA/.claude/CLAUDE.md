@@ -159,7 +159,7 @@ Authentication is simulated using localStorage or sessionStorage.
 
 Must:
 
-- Consume at least one public REST API
+- Consume open-meteo public REST API
 - Use Angular HttpClient
 - Handle loading states
 - Handle network failures
@@ -228,7 +228,7 @@ Generate and maintain tests for:
 - Critical components
 - Navigation flows
 
-Mock HTTP requests in tests rather than calling external APIs.
+Mock HTTP requests in tests rather than calling external API.
 
 ## AI Assistant Development Guidelines
 
@@ -266,25 +266,16 @@ A feature is not considered complete unless it:
 
 ### Documentation Requirements
 
-Maintain a README.md containing:
+Maintain `../../README.md` without altering its existing section headers or their presentation order.
 
-- Application purpose
-- Technology stack
-- Architecture overview
-- External API documentation
-- Setup instructions
-- Features
-- Known limitations
-- Build and execution instructions
-
-Keep entries concise and to-the-point. Use mermaid.js diagrams (oriented left-to-right) to illustrate non-trivial concepts where/when appropriate.
+Keep amendments and updates concise and to-the-point. Use mermaid.js diagrams (oriented left-to-right, when possible) to illustrate non-trivial concepts where/when appropriate.
 
 ### Source Control Guidelines
 
-Do not commit or push unless explicitly instructed to do so. When instructed to commit and/or push:
+Do not commit or push unless explicitly instructed to do so. If and when instructed to commit and/or push:
 
 - Commit small logical changes.
-- Keep pull requests atomic/focused.
+- Keep commits atomic/focused so that PRs opened with them are easy to review and test.
 - Avoid mixing refactoring with feature development.
 - Preserve meaningful commit history.
 - Do not introduce large unrelated changes.
