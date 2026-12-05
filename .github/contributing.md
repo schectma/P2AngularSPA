@@ -1,5 +1,7 @@
 - Create feature branches from main
 - Open PRs for all changes
-- Reference user stories in PRs
+- Request review from all teammates
+- Reference user stories and/or relevant GH Project issue(s) in PRs
 - Ensure tests pass before requesting review
+- Ensure bespoke/custom tests (i.e. not present in CI) are included in PR
 - Squash commits before merge
