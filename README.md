@@ -11,6 +11,12 @@ explore data through search and filtering functionality.
 
 ## Technologies
 
+---
+
+## Architecture
+
+The application follows a feature-based Angular architecture.
+
 ### Frontend
 
 - Angular
@@ -28,15 +34,20 @@ explore data through search and filtering functionality.
 - Signals
 - RxJS
 
-### Development Tools
+---
 
-- Node.js
-- npm
-- Git
-- GitHub Actions
+## API
+
+open-meteo
 
 ---
 
-## Architecture
+## Setup Instructions
 
-The application follows a feature-based Angular architecture.
+---
+
+## Features
+
+---
+
+## Known Limitations
