@@ -42,3 +42,13 @@
   screen sizes.
 - US-15: As a user, I want meaningful error messages whenever
   something goes wrong.
+
+## Additional
+
+- As a user, I want to see an extended forecast so that I can plan further ahead in advance. 
+- As a user, I want to easily switch between weather aspect views without without refreshing the browser.
+- As a user, I want to search for a location so that I can see conditions in a specific place.
+- As a user, I want to view specific aspects of a location's weather so that I can judge its current status.
+- As a user, I want to view statistics for individual aspects of the weather, so that I can judge the location based on specific factors.
+- As a user, I want the application to appear and function similarly on both mobile and desktop displays so that I can view the weather anywhere.
+- As a user, I want to be notified clearly but unobtrusively when something goes wrong so that I can be aware of the failure but remain unalarmed.
