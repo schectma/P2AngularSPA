@@ -1,9 +1,12 @@
 import {
   MOCK_FORECAST_CONDITIONS,
-  MOCK_FORECAST_REPORTS,
+  MOCK_FORECAST_REPORTS
+} from '../mocks/forecast.mock';
+
+import { 
   stubGetForecastReportByLocationId,
-  stubGetForecastReports,
-} from './forecast.mock';
+  stubGetForecastReports
+} from '../stubs/forecast.stub';
 
 describe('forecast mocks', () => {
   it('provides hourly conditions and a seven-day forecast for each report', () => {
