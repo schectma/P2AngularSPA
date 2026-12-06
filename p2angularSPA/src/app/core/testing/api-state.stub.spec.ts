@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MOCK_API_STATES } from './api-state.mock';
-import { createApiStateStub } from './api-state.stub';
+import { MOCK_API_STATES } from '../mocks/api-state.mock';
+import { createApiStateStub } from '../stubs/api-state.stub';
 
 describe('API state test data', () => {
   it('provides idle, loading, success, and error mock states', () => {
