@@ -1,4 +1,4 @@
-export interface Location {
+export interface GeoLocation {
   id: number;
 
   name: string;
