@@ -1,8 +1,11 @@
 import {
-  MOCK_WEATHER_SUMMARY_REPORTS,
+  MOCK_WEATHER_SUMMARY_REPORTS
+} from '../mocks/weather-summary.mock';
+
+import {
   stubGetWeatherSummaryReportByLocationId,
-  stubGetWeatherSummaryReports,
-} from './weather-summary.mock';
+  stubGetWeatherSummaryReports
+} from '../stubs/weather-summary.stub';
 
 describe('weather summary mocks', () => {
   it('provides current conditions and hourly and daily forecasts for the page', () => {
