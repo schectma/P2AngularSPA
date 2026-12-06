@@ -1,4 +1,5 @@
-import { MOCK_LOCATIONS, stubGetLocationById, stubGetLocations } from './location.mock';
+import { MOCK_LOCATIONS } from '../mocks/location.mock';
+import { stubGetLocationById, stubGetLocations } from '../stubs/location.stub';
 
 describe('location mocks', () => {
   it('provides locations with and without the optional admin1 field', () => {
