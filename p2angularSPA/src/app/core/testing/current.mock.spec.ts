@@ -1,9 +1,11 @@
 import {
   MOCK_CURRENT_CONDITIONS,
   MOCK_CURRENT_REPORTS,
+} from '../mocks/current.mock';
+import {
   stubGetCurrentReportByLocationId,
   stubGetCurrentReports,
-} from './current.mock';
+} from '../stubs/current.stub';
 
 describe('current mocks', () => {
   it('provides day and night conditions with typed reports', () => {

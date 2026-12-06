@@ -30,23 +30,3 @@ export const MOCK_CURRENT_REPORTS = [
     current: MOCK_CURRENT_CONDITIONS[1],
   },
 ] satisfies CurrentReport[];
-
-function cloneReport(report: CurrentReport): CurrentReport {
-  return {
-    location: {
-      ...report.location,
-      postcodes: [...report.location.postcodes],
-    },
-    current: { ...report.current },
-  };
-}
-
-export function stubGetCurrentReports(): CurrentReport[] {
-  return MOCK_CURRENT_REPORTS.map(cloneReport);
-}
-
-export function stubGetCurrentReportByLocationId(locationId: number): CurrentReport | undefined {
-  const report = MOCK_CURRENT_REPORTS.find((mockReport) => mockReport.location.id === locationId);
-
-  return report ? cloneReport(report) : undefined;
-}
