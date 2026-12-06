@@ -6,6 +6,8 @@ export interface Location {
   latitude: number;
   longitude: number;
 
-  postcodes: string[];
   country: string;
+  postcodes: string[];
+
+  admin1?: string;
 }
