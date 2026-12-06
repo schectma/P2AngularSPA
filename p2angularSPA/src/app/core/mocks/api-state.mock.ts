@@ -1,6 +1,6 @@
 import type { ApiState } from '../models/api-state.model';
 import type { WeatherSummaryReport } from '../models/weather-summary.model';
-import { stubGetWeatherSummaryReports } from './weather-summary.mock';
+import { stubGetWeatherSummaryReports } from '../stubs/weather-summary.stub';
 import { createApiStateStub } from '../stubs/api-state.stub';
 
 export const MOCK_API_STATES = {
