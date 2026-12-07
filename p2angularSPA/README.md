@@ -58,15 +58,12 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
 
-## Local API stubs
+## Open-Meteo location search
 
-`OpenMeteoService` defines the UI-facing service contract. Tests can provide
-`OpenMeteoServiceStub` in place of a live implementation:
+`OpenMeteoLocationSearchHttpService` calls Open-Meteo's geocoding API and maps results to the app's `GeoLocation` model. The application provides it through `OpenMeteoLocationSearchService`. Blank searches return an empty list without making a request; HTTP errors are passed to the caller.
 
 ```ts
-{ provide: OpenMeteoService, useClass: OpenMeteoServiceStub }
+{ provide: OpenMeteoLocationSearchService, useClass: OpenMeteoLocationSearchHttpService }
 ```
 
-The stub returns fixture-backed observables using the app's `GeoLocation` and
-`CurrentConditions` models. A live implementation can later use `HttpClient`
-and map Open-Meteo responses to these same models.
+`OpenMeteoServiceStub` remains available for fixture-backed tests, including current conditions, while the live current-conditions implementation is developed separately.
