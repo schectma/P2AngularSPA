@@ -83,16 +83,28 @@ nav {
   gap: 0.5rem;
 }
 
-nav button {
+nav a {
+  display: inline-flex;
+  align-items: center;
   min-height: 2.75rem;
   padding-inline: 0.875rem;
   border: 1px solid #506781;
   border-radius: 0.625rem;
   background: #203b59;
-  color: #c1d0df;
-  font: inherit;
+  color: #fff;
   font-size: 0.875rem;
   font-weight: 600;
+  text-decoration: none;
+}
+
+nav a:hover {
+  border-color: var(--sky);
+}
+
+nav a.active {
+  border-color: var(--sky);
+  background: var(--sky);
+  color: var(--navy);
 }
 
 .page-content {
