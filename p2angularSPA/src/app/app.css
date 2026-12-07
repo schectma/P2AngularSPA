@@ -1,0 +1,121 @@
+:host {
+  --navy: #102743;
+  --sky: #8ed8fb;
+  --line: #d8e4ed;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #f4f8fc;
+  color: #172e47;
+}
+
+.layout-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+.site-header {
+  background: var(--navy);
+  color: #fff;
+  border-bottom: 3px solid var(--sky);
+}
+
+.header-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-block: 1rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.weather-mark {
+  position: relative;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: 0.75rem;
+  background: var(--sky);
+}
+
+.weather-mark::before,
+.weather-mark::after {
+  position: absolute;
+  content: '';
+}
+
+.weather-mark::before {
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: #ffd36e;
+}
+
+.weather-mark::after {
+  bottom: 0.625rem;
+  left: 0.4375rem;
+  width: 1.5rem;
+  height: 0.625rem;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: -0.175rem -0.275rem 0 -0.075rem #fff;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+nav button {
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border: 1px solid #506781;
+  border-radius: 0.625rem;
+  background: #203b59;
+  color: #c1d0df;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.page-content {
+  flex: 1 0 auto;
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding-block: 1rem;
+  background: #fff;
+  color: #4a6077;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.site-footer a {
+  color: #17578d;
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+:where(a, button):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
