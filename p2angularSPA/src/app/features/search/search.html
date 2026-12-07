@@ -1,0 +1,61 @@
+<h1>Find a city</h1>
+
+<form (submit)="$event.preventDefault(); search(cityName.value)">
+  <label for="city-name">City name</label>
+  <div class="controls">
+    <input
+      id="city-name"
+      #cityName
+      type="search"
+      required
+      minlength="2"
+      (input)="query.set(cityName.value)"
+    />
+    <button type="submit" [disabled]="query().trim().length < 2 || state().status === 'loading'">
+      Search
+    </button>
+  </div>
+</form>
+
+@if (state().status === 'loaded' && countries().length) {
+  <div class="controls filters">
+    <label>
+      Country
+      <select #countrySelect [value]="country()" (change)="country.set(countrySelect.value)">
+        <option value="">All countries</option>
+        @for (name of countries(); track name) {
+          <option [value]="name">{{ name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Sort by
+      <select #sortSelect [value]="sort()" (change)="sort.set(sortSelect.value)">
+        <option value="relevance">Relevance</option>
+        <option value="name">Name</option>
+        <option value="population">Population</option>
+      </select>
+    </label>
+  </div>
+}
+
+<div role="status">
+  @switch (state().status) {
+    @case ('loading') {
+      <p>Searching for cities…</p>
+    }
+    @case ('loaded') {
+      @if (results().length) {
+        <p>{{ results().length }} {{ results().length === 1 ? 'result' : 'results' }}</p>
+      } @else {
+        <p>No cities found. Try another name.</p>
+      }
+    }
+  }
+</div>
+
+@if (state().status === 'error') {
+  <p role="alert">City search is unavailable. Try again.</p>
+}
+
+<app-location-results [locations]="results()" />

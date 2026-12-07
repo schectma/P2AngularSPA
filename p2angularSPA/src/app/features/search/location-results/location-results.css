@@ -1,0 +1,48 @@
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid #d8e4ed;
+  border-radius: 0.75rem;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin: 0;
+}
+
+.city {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+button {
+  min-height: 2.75rem;
+  margin-top: auto;
+  padding-inline: 0.875rem;
+  border: 1px solid #17578d;
+  border-radius: 0.5rem;
+  background: #17578d;
+  color: #fff;
+  font: inherit;
+}
+
+button:disabled {
+  border-color: #d8e4ed;
+  background: #f4f8fc;
+  color: #4a6077;
+}
+
+button:focus-visible {
+  outline: 2px solid #17578d;
+  outline-offset: 3px;
+}

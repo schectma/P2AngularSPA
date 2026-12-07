@@ -16,12 +16,11 @@ describe('App', () => {
     const layout = fixture.nativeElement as HTMLElement;
 
     expect(layout.querySelector('header .brand')?.textContent?.trim()).toBe('City Weather');
+    const items = Array.from(layout.querySelectorAll<HTMLElement>('header nav > *'));
+    expect(items.map((item) => item.textContent?.trim())).toEqual(['Log in', 'Search', 'Dashboard']);
     const controls = Array.from(layout.querySelectorAll<HTMLButtonElement>('header nav button'));
-    expect(controls.map((control) => control.textContent?.trim())).toEqual([
-      'Search',
-      'Dashboard',
-      'Log in',
-    ]);
+    expect(controls.map((control) => control.textContent?.trim())).toEqual(['Log in', 'Dashboard']);
+    expect(layout.querySelector('header nav a')?.getAttribute('href')).toBe('/search');
     expect(controls.every((control) => control.disabled)).toBe(true);
   });
 
