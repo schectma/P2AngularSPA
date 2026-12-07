@@ -4,21 +4,34 @@ import type { Observable } from 'rxjs';
 import type { CurrentConditions } from '../models/current.model';
 import type { GeoLocation } from '../models/location.model';
 import { OpenMeteoService } from '../services/open-meteo.service';
-import {
-  stubGetCurrentConditionsByCoordinates,
-} from './current.stub';
-import { stubSearchLocations } from './location.stub';
+import { stubGetCurrentReports } from './current.stub';
+import { stubGetLocations } from './location.stub';
 
 @Injectable()
 export class OpenMeteoServiceStub extends OpenMeteoService {
   override searchLocations(query: string): Observable<GeoLocation[]> {
-    return of(stubSearchLocations(query));
+    const normalizedQuery = query.trim().toLowerCase();
+    const locations = normalizedQuery
+      ? stubGetLocations().filter((location) =>
+          [location.name, location.country, location.admin1]
+            .filter((value): value is string => value !== undefined)
+            .some((value) => value.toLowerCase().includes(normalizedQuery)),
+        )
+      : [];
+
+    return of(locations);
   }
 
   override getCurrentConditions(
     latitude: number,
     longitude: number,
   ): Observable<CurrentConditions | undefined> {
-    return of(stubGetCurrentConditionsByCoordinates(latitude, longitude));
+    const report = stubGetCurrentReports().find(
+      (mockReport) =>
+        mockReport.location.latitude === latitude &&
+        mockReport.location.longitude === longitude,
+    );
+
+    return of(report?.current);
   }
 }
