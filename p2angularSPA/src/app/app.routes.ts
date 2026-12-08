@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { Login } from './features/auth/components/login';
+import { authGuard } from './features/auth/auth.guard';
 
 // Each page is lazy loaded so it ships in its own bundle chunk.
 export const routes: Routes = [
@@ -6,7 +8,7 @@ export const routes: Routes = [
   {
     path: 'login',
     title: 'Log in | City Weather',
-    loadComponent: () => import('./features/auth/login').then((m) => m.Login),
+    loadComponent: () => import('./features/auth/components/login').then((m) => m.Login),
   },
   {
     path: 'search',
