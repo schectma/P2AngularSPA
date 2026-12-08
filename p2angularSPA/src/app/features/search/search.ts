@@ -49,6 +49,13 @@ export class Search {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly state = signal<SearchState>({ status: 'idle' });
   protected readonly query = signal('');
+  private readonly attemptedSearch = signal(false);
+  protected readonly validationMessage = computed(() => {
+    if (!this.attemptedSearch()) return '';
+    const name = this.query().trim();
+    if (!name) return 'Enter a city name.';
+    return name.length < 2 ? 'Enter at least 2 characters.' : '';
+  });
   protected readonly country = signal('');
   protected readonly sort = signal('relevance');
   private readonly matches = computed(() => {
@@ -72,10 +79,12 @@ export class Search {
     return cities.map((city) => ({ ...city, postcodes: city.postcodes ?? [] }));
   });
 
-  protected search(query: string): void {
-    const name = query.trim();
-    if (name.length < 2 || this.state().status === 'loading') return;
+  protected search(): void {
+    const name = this.query().trim();
+    this.attemptedSearch.set(true);
+    if (this.validationMessage() || this.state().status === 'loading') return;
 
+    this.attemptedSearch.set(false);
     this.country.set('');
     this.state.set({ status: 'loading' });
     this.http

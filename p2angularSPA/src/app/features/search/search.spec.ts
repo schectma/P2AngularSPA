@@ -32,6 +32,31 @@ describe('Search', () => {
     return { fixture, page, request };
   }
 
+  it.each([
+    ['   ', 'Enter a city name.'],
+    [' A ', 'Enter at least 2 characters.'],
+  ])('validates %j before starting a search', (value, message) => {
+    const fixture = TestBed.createComponent(Search);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const input = page.querySelector('input')!;
+
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    page.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    fixture.detectChanges();
+
+    TestBed.inject(HttpTestingController).expectNone(() => true);
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toBe('city-name-error');
+    expect(page.querySelector('#city-name-error')?.textContent).toBe(message);
+
+    input.value = 'Boston';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(page.querySelector('#city-name-error')).toBeNull();
+  });
+
   it('shows loading, then renders cities returned by Open-Meteo', () => {
     const { fixture, page, request } = submitBoston();
     expect(page.querySelector('[role="status"]')?.textContent).toContain('Searching');
@@ -49,9 +74,7 @@ describe('Search', () => {
     request.flush(null, { status: 503, statusText: 'Unavailable' });
     fixture.detectChanges();
 
-    expect(page.querySelector('[role="alert"]')?.textContent).toContain(
-      'temporarily unavailable',
-    );
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('temporarily unavailable');
     expect(page.querySelector<HTMLButtonElement>('form button')?.disabled).toBe(false);
   });
 
@@ -70,8 +93,6 @@ describe('Search', () => {
     request.flush(null, { status: 429, statusText: 'Too Many Requests' });
     fixture.detectChanges();
 
-    expect(page.querySelector('[role="alert"]')?.textContent).toContain(
-      'wait a moment',
-    );
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('wait a moment');
   });
 });

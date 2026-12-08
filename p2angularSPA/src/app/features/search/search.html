@@ -1,6 +1,6 @@
 <h1>Find a city</h1>
 
-<form (submit)="$event.preventDefault(); search(cityName.value)">
+<form novalidate (submit)="$event.preventDefault(); search()">
   <label for="city-name">City name</label>
   <div class="controls">
     <input
@@ -9,12 +9,15 @@
       type="search"
       required
       minlength="2"
+      [attr.aria-invalid]="validationMessage() ? 'true' : null"
+      [attr.aria-describedby]="validationMessage() ? 'city-name-error' : null"
       (input)="query.set(cityName.value)"
     />
-    <button type="submit" [disabled]="query().trim().length < 2 || state().status === 'loading'">
-      Search
-    </button>
+    <button type="submit" [disabled]="state().status === 'loading'">Search</button>
   </div>
+  @if (validationMessage(); as message) {
+    <p id="city-name-error" class="field-error" role="alert">{{ message }}</p>
+  }
 </form>
 
 @if (state().status === 'loaded' && countries().length) {
@@ -56,7 +59,7 @@
 
 @if (state(); as searchState) {
   @if (searchState.status === 'error') {
-    <p role="alert">{{ searchState.message }}</p>
+    <p class="search-error" role="alert">{{ searchState.message }}</p>
   }
 }
 
