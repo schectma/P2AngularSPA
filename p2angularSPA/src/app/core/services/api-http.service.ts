@@ -1,49 +1,52 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import type { HttpParams } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
-import { catchError, defer, finalize, throwError } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { catchError, throwError } from 'rxjs';
 import type { Observable } from 'rxjs';
 
-function getErrorMessage(error: unknown): string {
+export type ApiHttpErrorKind = 'network' | 'rate-limited' | 'server' | 'client' | 'unknown';
+
+export class ApiHttpError extends Error {
+  override readonly name = 'ApiHttpError';
+
+  constructor(
+    readonly kind: ApiHttpErrorKind,
+    readonly status: number | null,
+    readonly originalError: unknown,
+  ) {
+    super(kind);
+  }
+}
+
+function classifyError(error: unknown): ApiHttpError {
+  if (error instanceof ApiHttpError) {
+    return error;
+  }
   if (!(error instanceof HttpErrorResponse)) {
-    return 'The request failed. Please try again.';
+    return new ApiHttpError('unknown', null, error);
   }
+
+  let kind: ApiHttpErrorKind = 'unknown';
   if (error.status === 0) {
-    return 'Unable to reach the service. Check your internet connection and try again.';
+    kind = 'network';
+  } else if (error.status === 429) {
+    kind = 'rate-limited';
+  } else if (error.status >= 500) {
+    kind = 'server';
+  } else if (error.status >= 400) {
+    kind = 'client';
   }
-  if (error.status === 429) {
-    return 'Too many requests. Please wait a moment and try again.';
-  }
-  if (error.status >= 500) {
-    return 'The service is temporarily unavailable. Please try again.';
-  }
-  return 'The service could not process your request. Please try again.';
+
+  return new ApiHttpError(kind, error.status, error);
 }
 
 @Injectable({ providedIn: 'root' })
 export class ApiHttpService {
   private readonly http = inject(HttpClient);
-  private pendingRequests = 0;
-
-  readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
 
   get<T>(url: string, params?: HttpParams): Observable<T> {
-    return defer(() => {
-      this.pendingRequests += 1;
-      this.loading.set(true);
-      this.error.set(null);
-
-      return this.http.get<T>(url, params ? { params } : {}).pipe(
-        catchError((error: unknown) => {
-          this.error.set(getErrorMessage(error));
-          return throwError(() => error);
-        }),
-        finalize(() => {
-          this.pendingRequests -= 1;
-          this.loading.set(this.pendingRequests > 0);
-        }),
-      );
-    });
+    return this.http
+      .get<T>(url, { params })
+      .pipe(catchError((error: unknown) => throwError(() => classifyError(error))));
   }
 }
