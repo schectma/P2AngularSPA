@@ -2,12 +2,24 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
+import { signal } from '@angular/core';
+import { Observable, of, throwError } from 'rxjs';
 import { AuthService } from './features/auth/services/auth.service';
+import { AuthResponse, User } from './features/auth/models/auth.model';
+
+class AuthServiceStub {
+  currentUser = signal<User | null>(null);
+  loggedIn = true;
+  checkSession(): Observable<AuthResponse> {
+    return this.loggedIn
+      ? of({ user: { id: 1, username: 'test-user', name: 'Test User' } })
+      : throwError(() => new Error('401'));
+  }
+}
 
 describe('routes', () => {
   beforeEach(() => {
-    sessionStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: AuthService, useClass: AuthServiceStub }] });
   });
 
   async function headingAt(url: string): Promise<string | undefined> {
@@ -24,23 +36,18 @@ describe('routes', () => {
   it.each([
     ['/login', 'Log in'],
     ['/search', 'Find a city'],
-  ])('renders the public page for %s', async (url, heading) => {
-    expect(await headingAt(url)).toBe(heading);
-  });
-
-  it.each([
     ['/dashboard', 'Dashboard'],
     ['/forecast/2643743', 'Forecast'],
-  ])('renders the protected page for %s when logged in', async (url, heading) => {
-    TestBed.inject(AuthService).login({ username: 'demo', password: 'password' }).subscribe();
+  ])('renders the page for %s', async (url, heading) => {
     expect(await headingAt(url)).toBe(heading);
   });
 
   it.each(['/dashboard', '/forecast/2643743'])(
     'redirects %s to login when logged out',
     async (url) => {
+      (TestBed.inject(AuthService) as unknown as AuthServiceStub).loggedIn = false;
       expect(await headingAt(url)).toBe('Log in');
-      expect(TestBed.inject(Router).url).toBe('/login');
+      expect(TestBed.inject(Router).url).toBe(`/login?returnUrl=${encodeURIComponent(url)}`);
     },
   );
 

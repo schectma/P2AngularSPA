@@ -17,12 +17,12 @@ describe('Login', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('navigates home after a successful login', () => {
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+  it('navigates to the dashboard after a successful login', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
     submit('demo', 'password');
 
-    expect(navigate).toHaveBeenCalledWith(['/']);
+    expect(navigate).toHaveBeenCalledWith('/dashboard');
   });
 
   it('shows an error message after a failed login', () => {

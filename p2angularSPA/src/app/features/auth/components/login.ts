@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.html',
   styleUrl: './login.css'
@@ -16,6 +16,7 @@ export class Login {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   errorMessage = '';
 
@@ -32,11 +33,16 @@ export class Login {
     
     this.errorMessage = '';
 
+    //Allow users, when they login, to be sent to where they were headed
     const credentials = this.loginForm.getRawValue();
 
     this.authService.login(credentials).subscribe({
       next: () => {
-        this.router.navigate(['/']);
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        const destination = returnUrl?.startsWith('/') && !returnUrl?.startsWith('//')
+        ? returnUrl: '/dashboard';
+
+        this.router.navigateByUrl(destination);
       },
       error: () => {
         this.errorMessage = 'Invalid username or password'

@@ -17,7 +17,7 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     title: 'Dashboard | City Weather',
-    canActivate: [authGuard],
+    canActivate: [authGuard], //Added as a guard to execute before activating the route
     loadComponent: () => import('./features/home/dashboard').then((m) => m.Dashboard),
   },
   {
