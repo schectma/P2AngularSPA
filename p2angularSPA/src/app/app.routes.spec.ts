@@ -2,10 +2,24 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
+import { signal } from '@angular/core';
+import { Observable, of, throwError } from 'rxjs';
+import { AuthService } from './features/auth/services/auth.service';
+import { AuthResponse, User } from './features/auth/models/auth.model';
+
+class AuthServiceStub {
+  currentUser = signal<User | null>(null);
+  loggedIn = true;
+  checkSession(): Observable<AuthResponse> {
+    return this.loggedIn
+      ? of({ user: { id: 1, username: 'test-user', name: 'Test User' } })
+      : throwError(() => new Error('401'));
+  }
+}
 
 describe('routes', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: AuthService, useClass: AuthServiceStub }] });
   });
 
   async function headingAt(url: string): Promise<string | undefined> {
