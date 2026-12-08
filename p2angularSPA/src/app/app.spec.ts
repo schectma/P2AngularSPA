@@ -10,18 +10,18 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('renders the app name and pending navigation in the header', () => {
+  it('renders the app name and navigation links in the header', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const layout = fixture.nativeElement as HTMLElement;
 
     expect(layout.querySelector('header .brand')?.textContent?.trim()).toBe('City Weather');
-    const items = Array.from(layout.querySelectorAll<HTMLElement>('header nav > *'));
-    expect(items.map((item) => item.textContent?.trim())).toEqual(['Log in', 'Search', 'Dashboard']);
-    const controls = Array.from(layout.querySelectorAll<HTMLButtonElement>('header nav button'));
-    expect(controls.map((control) => control.textContent?.trim())).toEqual(['Log in', 'Dashboard']);
-    expect(layout.querySelector('header nav a')?.getAttribute('href')).toBe('/search');
-    expect(controls.every((control) => control.disabled)).toBe(true);
+    const links = Array.from(layout.querySelectorAll<HTMLAnchorElement>('header nav a'));
+    expect(links.map((link) => [link.textContent?.trim(), link.getAttribute('href')])).toEqual([
+      ['Log in', '/login'],
+      ['Search', '/search'],
+      ['Dashboard', '/dashboard'],
+    ]);
   });
 
   it('places the only router outlet inside the main landmark', () => {
