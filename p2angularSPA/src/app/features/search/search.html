@@ -54,8 +54,10 @@
   }
 </div>
 
-@if (state().status === 'error') {
-  <p role="alert">City search is unavailable. Try again.</p>
+@if (state(); as searchState) {
+  @if (searchState.status === 'error') {
+    <p role="alert">{{ searchState.message }}</p>
+  }
 }
 
 <app-location-results [locations]="results()" />

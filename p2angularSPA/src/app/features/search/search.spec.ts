@@ -44,12 +44,34 @@ describe('Search', () => {
     expect(page.querySelector('[role="status"]')?.textContent).toContain('1 result');
   });
 
-  it('shows a retry message when Open-Meteo fails', () => {
+  it('explains when Open-Meteo is temporarily unavailable', () => {
     const { fixture, page, request } = submitBoston();
     request.flush(null, { status: 503, statusText: 'Unavailable' });
     fixture.detectChanges();
 
-    expect(page.querySelector('[role="alert"]')?.textContent).toContain('Try again');
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain(
+      'temporarily unavailable',
+    );
     expect(page.querySelector<HTMLButtonElement>('form button')?.disabled).toBe(false);
+  });
+
+  it('explains when the browser cannot reach Open-Meteo', () => {
+    const { fixture, page, request } = submitBoston();
+    request.error(new ProgressEvent('error'));
+    fixture.detectChanges();
+
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain(
+      'Check your internet connection',
+    );
+  });
+
+  it('asks the user to wait when Open-Meteo rate-limits searches', () => {
+    const { fixture, page, request } = submitBoston();
+    request.flush(null, { status: 429, statusText: 'Too Many Requests' });
+    fixture.detectChanges();
+
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain(
+      'wait a moment',
+    );
   });
 });
