@@ -5,7 +5,11 @@
       City Weather
     </span>
    <nav aria-label="Main navigation">
-  <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Log in</a>
+  @if (auth.currentUser(); as user) {
+    <button type="button" (click)="logOut()">Log out ({{ user.username }})</button>
+  } @else {
+    <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Log in</a>
+  }
   <a routerLink="/search" routerLinkActive="active" ariaCurrentWhenActive="page">Search</a>
   <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page">Dashboard</a>
 </nav>

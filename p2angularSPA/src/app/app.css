@@ -83,7 +83,8 @@ nav {
   gap: 0.5rem;
 }
 
-nav a {
+nav a,
+nav button {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -97,7 +98,13 @@ nav a {
   text-decoration: none;
 }
 
-nav a:hover {
+nav button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+nav a:hover,
+nav button:hover {
   border-color: var(--sky);
 }
 
