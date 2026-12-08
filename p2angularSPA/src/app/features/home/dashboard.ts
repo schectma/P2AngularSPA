@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SavedCitiesService } from '../../core/services/saved-cities.service';
 import type { GeoLocation } from '../../core/models/location.model';
 
 export interface SavedCityCard {
@@ -47,6 +48,14 @@ export interface SavedCityCard {
                 [attr.aria-label]="'View details for ' + city.location.name"
                 >View details <span aria-hidden="true">›</span></a
               >
+              <button
+                type="button"
+                class="remove"
+                [attr.aria-label]="'Remove ' + city.location.name"
+                (click)="savedCities.remove(city.location.id)"
+              >
+                Remove
+              </button>
             </li>
           }
         </ul>
@@ -58,5 +67,9 @@ export interface SavedCityCard {
   styleUrl: './dashboard.css',
 })
 export class Dashboard {
-  readonly cities = input<readonly SavedCityCard[]>([]);
+  protected readonly savedCities = inject(SavedCitiesService);
+  // Weather fields stay empty until current conditions are fetched (#85).
+  readonly cities = computed<readonly SavedCityCard[]>(() =>
+    this.savedCities.cities().map((location) => ({ location })),
+  );
 }

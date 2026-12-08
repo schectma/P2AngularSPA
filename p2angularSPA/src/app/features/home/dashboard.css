@@ -91,7 +91,25 @@ h3 {
   text-underline-offset: 0.2em;
 }
 
-a:focus-visible {
+.remove {
+  align-self: start;
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border: 1px solid #b42318;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #b42318;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: #fef3f2;
+}
+
+a:focus-visible,
+.remove:focus-visible {
   outline: 2px solid #3d49c4;
   outline-offset: 3px;
 }
