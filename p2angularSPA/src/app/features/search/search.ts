@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,7 +17,25 @@ type CityMatch = Omit<GeoLocation, 'postcodes'> & {
 };
 
 type SearchState =
-  { status: 'idle' | 'loading' | 'error' } | { status: 'loaded'; matches: CityMatch[] };
+  | { status: 'idle' | 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'loaded'; matches: CityMatch[] };
+
+function getSearchErrorMessage(error: unknown): string {
+  if (!(error instanceof HttpErrorResponse)) {
+    return 'City search failed. Please try again.';
+  }
+  if (error.status === 0) {
+    return 'Unable to reach the city search service. Check your internet connection and try again.';
+  }
+  if (error.status === 429) {
+    return 'Too many searches. Please wait a moment and try again.';
+  }
+  if (error.status >= 500) {
+    return 'The city search service is temporarily unavailable. Please try again.';
+  }
+  return 'The city search service could not process your request. Check the city name and try again.';
+}
 
 @Component({
   selector: 'app-search',
@@ -67,7 +85,8 @@ export class Search {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ results }) => this.state.set({ status: 'loaded', matches: results ?? [] }),
-        error: () => this.state.set({ status: 'error' }),
+        error: (error: unknown) =>
+          this.state.set({ status: 'error', message: getSearchErrorMessage(error) }),
       });
   }
 }

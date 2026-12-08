@@ -1,12 +1,10 @@
 import { Injectable } from '@angular/core';
 import type { Observable } from 'rxjs';
 import type { CurrentConditions } from '../models/current.model';
-import type { GeoLocation } from '../models/location.model';
+import { OpenMeteoLocationSearchService } from './open-meteo-location-search.service';
 
 @Injectable()
-export abstract class OpenMeteoService {
-  abstract searchLocations(query: string): Observable<GeoLocation[]>;
-
+export abstract class OpenMeteoService extends OpenMeteoLocationSearchService {
   abstract getCurrentConditions(
     latitude: number,
     longitude: number,
