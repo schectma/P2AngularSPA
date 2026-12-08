@@ -51,6 +51,8 @@ open-meteo
 - Simulated login: sign in with the demo account `demo` / `password`. The
   session lasts until the browser tab closes. Dashboard and Forecast require
   login and redirect to the login page when logged out.
+- Saved cities: while logged in, save cities from search results and remove
+  them from the Dashboard. Each user's list is kept in `localStorage`.
 
 ---
 
