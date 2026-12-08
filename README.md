@@ -48,6 +48,13 @@ open-meteo
 
 ## Features
 
+- Simulated login: sign in with the demo account `demo` / `password`. The
+  session lasts until the browser tab closes. Dashboard and Forecast require
+  login and redirect to the login page when logged out.
+
 ---
 
 ## Known Limitations
+
+- Authentication is simulated in the browser with no backend. The demo
+  credentials ship in the app bundle, so it is not real security.
