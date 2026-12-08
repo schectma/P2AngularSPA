@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
+import { AuthService } from './features/auth/services/auth.service';
 
 describe('App', () => {
   beforeEach(async () => {
+    sessionStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter([])],
@@ -22,6 +24,24 @@ describe('App', () => {
       ['Search', '/search'],
       ['Dashboard', '/dashboard'],
     ]);
+  });
+
+  it('swaps the Log in link for a Log out button while logged in', () => {
+    TestBed.inject(AuthService).login({ username: 'demo', password: 'password' }).subscribe();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const layout = fixture.nativeElement as HTMLElement;
+
+    expect(layout.querySelector('header nav a[href="/login"]')).toBeNull();
+    const logOut = layout.querySelector<HTMLButtonElement>('header nav button');
+    expect(logOut?.textContent?.trim()).toBe('Log out (demo)');
+
+    logOut?.click();
+    fixture.detectChanges();
+    expect(TestBed.inject(AuthService).currentUser()).toBeNull();
+    expect(navigate).toHaveBeenCalledWith(['/login']);
+    expect(layout.querySelector('header nav a[href="/login"]')).toBeTruthy();
   });
 
   it('places the only router outlet inside the main landmark', () => {

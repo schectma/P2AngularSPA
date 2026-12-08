@@ -1,6 +1,5 @@
-import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Injectable, computed, signal } from '@angular/core';
+import { Observable, of, throwError } from 'rxjs';
 
 import{
     LoginRequest,
@@ -8,48 +7,70 @@ import{
     User
 } from '../models/auth.model';
 
+// The project has no backend (see the project brief), so login is simulated in the browser.
+// These are made-up demo credentials and are visible in the bundle: never put a real password here.
+const DEMO_ACCOUNTS: ReadonlyArray<LoginRequest & { user: User }> = [
+    { username: 'demo', password: 'password', user: { id: 1, username: 'demo', name: 'Demo User' } }
+];
+
+export const SESSION_STORAGE_KEY = 'city-weather.user';
+
 @Injectable({
     providedIn: 'root'
 })
 export class AuthService{
-    private http = inject(HttpClient);
-    private apiUrl = 'https://localhost:8080/api/auth';
-    currentUser = signal<User | null>(null);
+    // Restored from sessionStorage so a page refresh keeps the user logged in until the tab closes.
+    currentUser = signal<User | null>(readStoredUser());
+    isLoggedIn = computed(() => this.currentUser() !== null);
 
     //Login for an existing user
     login(credentials: LoginRequest): Observable<AuthResponse>{
-        return this.http.post<AuthResponse>(
-            `${this.apiUrl}/login`,
-            credentials,
-            {withCredentials: true}
-        ).pipe(tap(response => {
-            this.currentUser.set(response.user);
-        })
-    );
+        const account = DEMO_ACCOUNTS.find(a =>
+            a.username === credentials.username && a.password === credentials.password
+        );
+        if (!account) {
+            return throwError(() => new Error('Invalid username or password'));
+        }
+        this.setUser(account.user);
+        return of({ user: account.user });
     }
 
     //Check if the user has an active session
     checkSession(): Observable<AuthResponse> {
-        return this.http.get<AuthResponse>(
-            `${this.apiUrl}/me`,
-            {withCredentials: true}
-        ).pipe(
-            tap(response => {
-                this.currentUser.set(response.user);
-            })
-        );
+        const user = this.currentUser();
+        return user ? of({ user }) : throwError(() => new Error('No active session'));
     }
-        
+
     //Logout for the current user
     logout(): Observable<void> {
-        return this.http.post<void>(
-            `${this.apiUrl}/logout`,
-            {},
-            {withCredentials: true}
-        ).pipe(
-            tap(() => {
-                this.currentUser.set(null);
-            })
-        );
+        this.setUser(null);
+        return of(undefined);
     }
+
+    private setUser(user: User | null): void {
+        this.currentUser.set(user);
+        if (user) {
+            sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
+        } else {
+            sessionStorage.removeItem(SESSION_STORAGE_KEY);
+        }
+    }
+}
+
+// Storage can be edited by hand, so anything malformed is treated as logged out.
+function readStoredUser(): User | null {
+    try {
+        const value: unknown = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) ?? 'null');
+        if (
+            typeof value === 'object' && value !== null &&
+            typeof (value as User).id === 'number' &&
+            typeof (value as User).username === 'string' &&
+            typeof (value as User).name === 'string'
+        ) {
+            return value as User;
+        }
+    } catch {
+        // Invalid JSON falls through to logged out.
+    }
+    return null;
 }

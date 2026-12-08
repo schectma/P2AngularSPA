@@ -42,6 +42,15 @@ describe('routes', () => {
     expect(await headingAt(url)).toBe(heading);
   });
 
+  it.each(['/dashboard', '/forecast/2643743'])(
+    'redirects %s to login when logged out',
+    async (url) => {
+      (TestBed.inject(AuthService) as unknown as AuthServiceStub).loggedIn = false;
+      expect(await headingAt(url)).toBe('Log in');
+      expect(TestBed.inject(Router).url).toBe(`/login?returnUrl=${encodeURIComponent(url)}`);
+    },
+  );
+
   it('shows the not-found page for unknown URLs', async () => {
     expect(await headingAt('/no-such-page')).toBe('Page not found');
   });
