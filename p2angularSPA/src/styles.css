@@ -5,6 +5,20 @@ body {
   line-height: 1.5;
 }
 
+main h1 {
+  font-size: clamp(2rem, 5vw, 2.875rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
 /* Apply to the parent of a routed page's grid items. */
 .responsive-grid {
   display: grid;
