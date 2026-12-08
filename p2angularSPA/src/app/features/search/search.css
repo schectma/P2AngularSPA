@@ -1,0 +1,59 @@
+h1 {
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.375rem;
+}
+
+.filters {
+  margin-top: 1rem;
+}
+
+input,
+select,
+button {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #8da2b6;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+select {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  background: #17578d;
+  color: white;
+  border-color: #17578d;
+}
+
+button:disabled {
+  background: #e5edf5;
+  border-color: #d8e4ed;
+  color: #4a6077;
+}
+
+:where(input, select, button):focus-visible {
+  outline: 2px solid #17578d;
+  outline-offset: 3px;
+}

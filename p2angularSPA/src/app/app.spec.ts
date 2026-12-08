@@ -18,9 +18,9 @@ describe('App', () => {
     expect(layout.querySelector('header .brand')?.textContent?.trim()).toBe('City Weather');
     const links = Array.from(layout.querySelectorAll<HTMLAnchorElement>('header nav a'));
     expect(links.map((link) => [link.textContent?.trim(), link.getAttribute('href')])).toEqual([
+      ['Log in', '/login'],
       ['Search', '/search'],
       ['Dashboard', '/dashboard'],
-      ['Log in', '/login'],
     ]);
   });
 
