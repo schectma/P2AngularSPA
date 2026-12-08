@@ -9,6 +9,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { GeoLocation } from '../../core/models/location.model';
+import { SavedCitiesService } from '../../core/services/saved-cities.service';
+import { AuthService } from '../auth/services/auth.service';
 import { LocationResults } from './location-results/location-results';
 
 type CityMatch = Omit<GeoLocation, 'postcodes'> & {
@@ -47,6 +49,9 @@ function getSearchErrorMessage(error: unknown): string {
 export class Search {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly savedCities = inject(SavedCitiesService);
+  protected readonly auth = inject(AuthService);
+  protected readonly saveMessage = signal('');
   protected readonly state = signal<SearchState>({ status: 'idle' });
   protected readonly query = signal('');
   private readonly attemptedSearch = signal(false);
@@ -78,6 +83,15 @@ export class Search {
     }
     return cities.map((city) => ({ ...city, postcodes: city.postcodes ?? [] }));
   });
+
+  protected save(location: GeoLocation): void {
+    if (this.savedCities.isSaved(location.id)) {
+      this.saveMessage.set(`${location.name} is already saved.`);
+      return;
+    }
+    this.savedCities.add(location);
+    this.saveMessage.set(`Saved ${location.name} to your dashboard.`);
+  }
 
   protected search(): void {
     const name = this.query().trim();

@@ -1,10 +1,17 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { SavedCitiesService } from '../../core/services/saved-cities.service';
+import { stubLocalStorage } from '../../core/testing/local-storage.stub';
+import { AuthService } from '../auth/services/auth.service';
 import { Search } from './search';
+
+const BOSTON = { id: 1, name: 'Boston', country: 'United States', latitude: 42, longitude: -71 };
 
 describe('Search', () => {
   beforeEach(() => {
+    stubLocalStorage();
+    sessionStorage.clear();
     TestBed.configureTestingModule({
       imports: [Search],
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -67,6 +74,32 @@ describe('Search', () => {
     fixture.detectChanges();
     expect(page.querySelector('app-location-results li')?.textContent).toContain('Boston');
     expect(page.querySelector('[role="status"]')?.textContent).toContain('1 result');
+  });
+
+  it('keeps Save disabled while logged out', () => {
+    const { fixture, page, request } = submitBoston();
+    request.flush({ results: [BOSTON] });
+    fixture.detectChanges();
+
+    expect(page.querySelector<HTMLButtonElement>('app-location-results button')?.disabled).toBe(true);
+  });
+
+  it('saves a city to the dashboard list when logged in', () => {
+    TestBed.inject(AuthService).login({ username: 'demo', password: 'password' }).subscribe();
+    const { fixture, page, request } = submitBoston();
+    request.flush({ results: [BOSTON] });
+    fixture.detectChanges();
+    const save = page.querySelector<HTMLButtonElement>('app-location-results button')!;
+
+    save.click();
+    fixture.detectChanges();
+    expect(TestBed.inject(SavedCitiesService).cities().map((city) => city.name)).toEqual(['Boston']);
+    expect(page.querySelector('.save-status')?.textContent).toBe('Saved Boston to your dashboard.');
+
+    save.click();
+    fixture.detectChanges();
+    expect(TestBed.inject(SavedCitiesService).cities()).toHaveLength(1);
+    expect(page.querySelector('.save-status')?.textContent).toBe('Boston is already saved.');
   });
 
   it('explains when Open-Meteo is temporarily unavailable', () => {

@@ -63,4 +63,10 @@
   }
 }
 
-<app-location-results [locations]="results()" />
+<p class="save-status" role="status">{{ saveMessage() }}</p>
+
+<app-location-results
+  [locations]="results()"
+  [canSave]="auth.isLoggedIn()"
+  (saveLocation)="save($event)"
+/>
