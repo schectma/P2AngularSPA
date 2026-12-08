@@ -12,9 +12,11 @@ export const authGuard: CanActivateFn = (route, state) => {
     map(() => true),
     catchError(() => {
         authService.currentUser.set(null);
-        return of(router.createUrlTree(['/login'], {
+        return of(
+          router.createUrlTree(['/login'], {
             queryParams: { returnUrl: state.url }
-        }));
+        })
+      );
     })
   );
 };
