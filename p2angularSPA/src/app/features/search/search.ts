@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,12 +9,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { GeoLocation } from '../../core/models/location.model';
+import { OpenMeteoLocationSearchService } from '../../core/services/open-meteo-location-search.service';
 import { SavedCitiesService } from '../../core/services/saved-cities.service';
 import { AuthService } from '../auth/services/auth.service';
 import { LocationResults } from './location-results/location-results';
 
-type CityMatch = Omit<GeoLocation, 'postcodes'> & {
-  postcodes?: string[];
+type CityMatch = GeoLocation & {
   population?: number;
 };
 
@@ -47,7 +47,7 @@ function getSearchErrorMessage(error: unknown): string {
   styleUrl: './search.css',
 })
 export class Search {
-  private readonly http = inject(HttpClient);
+  private readonly locationSearch = inject(OpenMeteoLocationSearchService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly savedCities = inject(SavedCitiesService);
   protected readonly auth = inject(AuthService);
@@ -101,13 +101,11 @@ export class Search {
     this.attemptedSearch.set(false);
     this.country.set('');
     this.state.set({ status: 'loading' });
-    this.http
-      .get<{ results?: CityMatch[] }>('https://geocoding-api.open-meteo.com/v1/search', {
-        params: { name, count: 20, language: 'en' },
-      })
+    this.locationSearch
+      .searchLocations(name)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ results }) => this.state.set({ status: 'loaded', matches: results ?? [] }),
+        next: (matches) => this.state.set({ status: 'loaded', matches }),
         error: (error: unknown) =>
           this.state.set({ status: 'error', message: getSearchErrorMessage(error) }),
       });

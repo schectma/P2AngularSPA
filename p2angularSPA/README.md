@@ -60,10 +60,10 @@ For more information on using the Angular CLI, including detailed command refere
 
 ## Open-Meteo location search
 
-`OpenMeteoLocationSearchHttpService` calls Open-Meteo's geocoding API and maps results to the app's `GeoLocation` model. The application provides it through `OpenMeteoLocationSearchService`. Blank searches return an empty list without making a request; HTTP errors are passed to the caller.
+`OpenMeteoLocationSearchHttpService` calls Open-Meteo's geocoding API and maps results to the app's `GeoLocation` model. The search page uses the `OpenMeteoLocationSearchService` abstraction, which the application provides with this HTTP implementation. Blank searches return an empty list without making a request; HTTP errors are passed to the caller.
 
 ```ts
-{ provide: OpenMeteoLocationSearchService, useClass: OpenMeteoLocationSearchHttpService }
+{ provide: OpenMeteoLocationSearchService, useExisting: OpenMeteoLocationSearchHttpService }
 ```
 
 `OpenMeteoServiceStub` remains available for fixture-backed tests, including current conditions, while the live current-conditions implementation is developed separately.
