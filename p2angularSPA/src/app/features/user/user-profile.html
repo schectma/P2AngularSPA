@@ -1,22 +1,20 @@
-<main>
-    <h1>My Profile</h1>
-    @if (loading()){
-        <p role="status">Loading your profile...</p>
-    }
-    @if (errorMessage()){
-        <p role="alert">{{errorMessage()}}</p>
-        <button type="button" (click)="loadProfile()">Try Again</button>
-    }
-    @if (profile(); as user){
-        <section>
-            <h2>{{user.firstName}} {{user.lastName}}</h2>
-            <dl>
-                <dt>Username</dt>
-                <dd>{{user.username}}</dd>
+<h1>My Profile</h1>
+@if (loading()) {
+  <p role="status">Loading your profile...</p>
+}
+@if (errorMessage()) {
+  <p role="alert">{{ errorMessage() }}</p>
+  <button type="button" (click)="loadProfile()">Try Again</button>
+}
+@if (profile(); as user) {
+  <section>
+    <h2>{{ user.firstName }} {{ user.lastName }}</h2>
+    <dl>
+      <dt>Username</dt>
+      <dd>{{ user.username }}</dd>
 
-                <dt>Email</dt>
-                <dd>{{user.email}}</dd>
-            </dl>
-        </section>
-    }
-</main>
+      <dt>Email</dt>
+      <dd>{{ user.email }}</dd>
+    </dl>
+  </section>
+}
