@@ -49,6 +49,7 @@ describe('OpenMeteoLocationSearchHttpService', () => {
           longitude: -0.1257,
           country: 'United Kingdom',
           admin1: 'England',
+          population: 7556900,
         },
       ],
     });
@@ -62,6 +63,7 @@ describe('OpenMeteoLocationSearchHttpService', () => {
         country: 'United Kingdom',
         postcodes: [],
         admin1: 'England',
+        population: 7556900,
       },
     ]);
   });

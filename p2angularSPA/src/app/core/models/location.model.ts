@@ -10,4 +10,5 @@ export interface GeoLocation {
   postcodes: string[];
 
   admin1?: string;
+  population?: number;
 }
