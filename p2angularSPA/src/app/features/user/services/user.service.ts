@@ -8,12 +8,9 @@ import type { UserProfile } from '../models/user-profile.model';
   providedIn: 'root',
 })
 export class UserService {
-
   getProfile(userId: number): Observable<UserProfile | null> {
     if (!Number.isInteger(userId) || userId <= 0) {
-      return throwError(
-        () => new Error('A valid user ID is required.')
-      );
+      return throwError(() => new Error('A valid user ID is required.'));
     }
 
     return of(MOCK_USERS).pipe(

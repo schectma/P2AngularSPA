@@ -45,21 +45,21 @@ describe('UserService', () => {
   });
 
   it('should reject a user ID of zero', async () => {
-    await expect(
-      firstValueFrom(service.getProfile(0)),
-    ).rejects.toThrow('A valid user ID is required.');
+    await expect(firstValueFrom(service.getProfile(0))).rejects.toThrow(
+      'A valid user ID is required.',
+    );
   });
 
   it('should reject a negative user ID', async () => {
-    await expect(
-      firstValueFrom(service.getProfile(-1)),
-    ).rejects.toThrow('A valid user ID is required.');
+    await expect(firstValueFrom(service.getProfile(-1))).rejects.toThrow(
+      'A valid user ID is required.',
+    );
   });
 
   it('should reject a non-integer user ID', async () => {
-    await expect(
-      firstValueFrom(service.getProfile(1.5)),
-    ).rejects.toThrow('A valid user ID is required.');
+    await expect(firstValueFrom(service.getProfile(1.5))).rejects.toThrow(
+      'A valid user ID is required.',
+    );
   });
 
   it('should contain mock user records', () => {
