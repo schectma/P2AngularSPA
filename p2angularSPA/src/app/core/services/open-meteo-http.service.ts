@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { map } from 'rxjs';
 import type { Observable } from 'rxjs';
 import type { CurrentConditions } from '../models/current.model';
+import type { ForecastConditions } from '../models/forecast.model';
 import type { GeoLocation } from '../models/location.model';
 import { ApiHttpService } from './api-http.service';
 import { OpenMeteoLocationSearchService } from './open-meteo-location-search.service';
@@ -16,6 +17,31 @@ interface OpenMeteoCurrentResponse {
     weather_code: number;
     precipitation: number;
     is_day: number;
+  } | null;
+}
+
+interface OpenMeteoForecastResponse {
+  hourly?: {
+    time: string[];
+    temperature_2m: number[];
+    apparent_temperature: number[];
+    relative_humidity_2m: number[];
+    weather_code: number[];
+    precipitation_probability: number[];
+    precipitation: number[];
+    wind_speed_10m: number[];
+    is_day: number[];
+  } | null;
+  daily?: {
+    time: string[];
+    weather_code: number[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+    precipitation_probability_max: number[];
+    precipitation_sum: number[];
+    sunrise: string[];
+    sunset: string[];
+    uv_index_max: number[];
   } | null;
 }
 
@@ -55,6 +81,58 @@ export class OpenMeteoHttpService extends OpenMeteoService {
               }
             : undefined,
         ),
+      );
+  }
+
+  override getForecast(
+    latitude: number,
+    longitude: number,
+  ): Observable<ForecastConditions | undefined> {
+    const params = new HttpParams()
+      .set('latitude', latitude)
+      .set('longitude', longitude)
+      .set(
+        'hourly',
+        'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m,is_day',
+      )
+      .set(
+        'daily',
+        'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max',
+      )
+      .set('forecast_days', 7)
+      .set('timezone', 'auto');
+
+    return this.api
+      .get<OpenMeteoForecastResponse>('https://api.open-meteo.com/v1/forecast', params)
+      .pipe(
+        map(({ hourly, daily }) => {
+          if (!hourly || !daily) return undefined;
+
+          return {
+            hourly: hourly.time.map((time, index) => ({
+              time,
+              temperature: hourly.temperature_2m[index],
+              apparentTemperature: hourly.apparent_temperature[index],
+              humidity: hourly.relative_humidity_2m[index],
+              weatherCode: hourly.weather_code[index],
+              precipitationProbability: hourly.precipitation_probability[index],
+              precipitation: hourly.precipitation[index],
+              windSpeed: hourly.wind_speed_10m[index],
+              isDay: hourly.is_day[index] === 1,
+            })),
+            daily: daily.time.map((date, index) => ({
+              date,
+              weatherCode: daily.weather_code[index],
+              maxTemperature: daily.temperature_2m_max[index],
+              minTemperature: daily.temperature_2m_min[index],
+              precipitationProbability: daily.precipitation_probability_max[index],
+              precipitationSum: daily.precipitation_sum[index],
+              sunrise: daily.sunrise[index],
+              sunset: daily.sunset[index],
+              uvIndex: daily.uv_index_max[index],
+            })),
+          };
+        }),
       );
   }
 }

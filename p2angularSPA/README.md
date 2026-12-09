@@ -71,3 +71,5 @@ For more information on using the Angular CLI, including detailed command refere
 ## Open-Meteo current conditions
 
 `OpenMeteoHttpService` requests current temperature, apparent temperature, humidity, weather code, precipitation, and day/night status for coordinates. It maps the response to `CurrentConditions`, delegates location searches to `OpenMeteoLocationSearchService`, and uses `ApiHttpService` for shared HTTP error classification.
+
+The same service requests hourly and seven-day daily forecasts for coordinates. Forecast timestamps use the location's local timezone and are mapped to the app's `ForecastConditions` model.
