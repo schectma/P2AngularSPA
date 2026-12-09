@@ -2,13 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { AuthService } from './features/auth/services/auth.service';
 import { AuthResponse, User } from './features/auth/models/auth.model';
 
 class AuthServiceStub {
   currentUser = signal<User | null>(null);
+  isLoggedIn = computed(() => this.currentUser() !== null);
   loggedIn = true;
   checkSession(): Observable<AuthResponse> {
     return this.loggedIn
