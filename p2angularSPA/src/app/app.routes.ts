@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './features/auth/auth.guard';
-import { UserProfilePage } from './features/user/user-profile';
 
 // Each page is lazy loaded so it ships in its own bundle chunk.
 export const routes: Routes = [
@@ -12,8 +11,9 @@ export const routes: Routes = [
   },
   {
     path: 'profile',
-    component: UserProfilePage,
-    canActivate: [authGuard], //Added as a guard to execute before activating the route
+    title: 'My profile | City Weather',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/user/user-profile').then((m) => m.UserProfilePage),
   },
   {
     path: 'search',
