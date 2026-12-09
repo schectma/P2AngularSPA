@@ -1,40 +1,36 @@
-import { Injectable, inject } from '@angular/core';
-import { map, throwError } from 'rxjs';
-import type { Observable } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { delay, map, Observable, of, throwError } from 'rxjs';
 
-import { ApiHttpService } from '../../../core/services/api-http.service';
+import { MOCK_USERS } from '../../../core/mocks/users-mock';
 import type { UserProfile } from '../models/user-profile.model';
 
-export class InvalidUserProfileResponseError extends Error{
-    override readonly name = 'InvalidUserProfileResponseError';
+@Injectable({
+  providedIn: 'root',
+})
+export class UserService {
 
-    constructor() {
-        super('The profile service returned data in an unexpected format.');
+  getProfile(userId: number): Observable<UserProfile | null> {
+    if (!Number.isInteger(userId) || userId <= 0) {
+      return throwError(
+        () => new Error('A valid user ID is required.')
+      );
     }
-}
 
-@Injectable({providedIn: 'root'})
-export class UserService{
-    private readonly apiHttp = inject(ApiHttpService);
-    private readonly baseUrl = 'https://jsonplaceholder.typicode.com/users';
+    return of(MOCK_USERS).pipe(
+      delay(500),
+      map((users) => {
+        const user = users.find((profile) => profile.id === userId);
 
-    getProfile(userId: number): Observable<UserProfile | null> {
-        if(!Number.isInteger(userId) || userId <= 0){
-            return throwError(() => new Error('A valid user ID is required.'));
+        if (!user) {
+          return null;
         }
 
-        return this.apiHttp.get<unknown>(`${this.baseUrl}/${userId}`)
-                           .pipe(map((response) => {
-                            if(typeof response === 'object' && response !== null &&
-                                !Array.isArray(response) && Object.keys(response).length === 0
-                            ) {
-                                return null;
-                            }
-                            if(!isUserProfile(response)){
-                                throw new InvalidUserProfileResponseError();
-                            }
-                            return response;
-                           }),
-                        );
-    }
+        return {
+          ...user,
+          createdAt: new Date(user.createdAt),
+          updatedAt: new Date(user.updatedAt),
+        };
+      }),
+    );
+  }
 }
