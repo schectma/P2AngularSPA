@@ -14,14 +14,10 @@ import { SavedCitiesService } from '../../core/services/saved-cities.service';
 import { AuthService } from '../auth/services/auth.service';
 import { LocationResults } from './location-results/location-results';
 
-type CityMatch = GeoLocation & {
-  population?: number;
-};
-
 type SearchState =
   | { status: 'idle' | 'loading' }
   | { status: 'error'; message: string }
-  | { status: 'loaded'; matches: CityMatch[] };
+  | { status: 'loaded'; matches: GeoLocation[] };
 
 function getSearchErrorMessage(error: unknown): string {
   if (!(error instanceof HttpErrorResponse)) {
@@ -76,13 +72,21 @@ export class Search {
     const country = this.country();
     const cities = this.matches().filter((city) => !country || city.country === country);
     if (this.sort() === 'name') {
-      cities.sort((a, b) => a.name.localeCompare(b.name));
+      // Many results share a name (e.g. Springfield), so break ties by region, then country.
+      cities.sort(
+        (a, b) =>
+          a.name.localeCompare(b.name) ||
+          (a.admin1 ?? '').localeCompare(b.admin1 ?? '') ||
+          a.country.localeCompare(b.country),
+      );
     }
     if (this.sort() === 'population') {
       cities.sort((a, b) => (b.population ?? 0) - (a.population ?? 0));
     }
-    return cities.map((city) => ({ ...city, postcodes: city.postcodes ?? [] }));
+    return cities;
   });
+
+  protected readonly totalResults = computed(() => this.matches().length);
 
   protected save(location: GeoLocation): void {
     if (this.savedCities.isSaved(location.id)) {

@@ -48,7 +48,9 @@
       <p>Searching for cities…</p>
     }
     @case ('loaded') {
-      @if (results().length) {
+      @if (results().length < totalResults()) {
+        <p>Showing {{ results().length }} of {{ totalResults() }} results</p>
+      } @else if (results().length) {
         <p>{{ results().length }} {{ results().length === 1 ? 'result' : 'results' }}</p>
       } @else {
         <p>No cities found. Try another name.</p>
