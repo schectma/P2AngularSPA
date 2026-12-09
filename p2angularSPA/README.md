@@ -66,4 +66,8 @@ For more information on using the Angular CLI, including detailed command refere
 { provide: OpenMeteoLocationSearchService, useExisting: OpenMeteoLocationSearchHttpService }
 ```
 
-`OpenMeteoServiceStub` remains available for fixture-backed tests, including current conditions, while the live current-conditions implementation is developed separately.
+`OpenMeteoServiceStub` remains available for fixture-backed tests, including current conditions.
+
+## Open-Meteo current conditions
+
+`OpenMeteoHttpService` requests current temperature, apparent temperature, humidity, weather code, precipitation, and day/night status for coordinates. It maps the response to `CurrentConditions`, delegates location searches to `OpenMeteoLocationSearchService`, and uses `ApiHttpService` for shared HTTP error classification.
