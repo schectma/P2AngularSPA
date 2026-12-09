@@ -4,6 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { computed, signal } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
+import { OpenMeteoLocationSearchService } from './core/services/open-meteo-location-search.service';
 import { AuthService } from './features/auth/services/auth.service';
 import { AuthResponse, User } from './features/auth/models/auth.model';
 
@@ -20,7 +21,13 @@ class AuthServiceStub {
 
 describe('routes', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: AuthService, useClass: AuthServiceStub }] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes),
+        { provide: AuthService, useClass: AuthServiceStub },
+        { provide: OpenMeteoLocationSearchService, useValue: { searchLocations: () => of([]) } },
+      ],
+    });
   });
 
   async function headingAt(url: string): Promise<string | undefined> {

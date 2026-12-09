@@ -1,6 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { OpenMeteoLocationSearchHttpService } from '../../core/services/open-meteo-location-search-http.service';
+import { OpenMeteoLocationSearchService } from '../../core/services/open-meteo-location-search.service';
 import { SavedCitiesService } from '../../core/services/saved-cities.service';
 import { stubLocalStorage } from '../../core/testing/local-storage.stub';
 import { AuthService } from '../auth/services/auth.service';
@@ -14,7 +16,14 @@ describe('Search', () => {
     sessionStorage.clear();
     TestBed.configureTestingModule({
       imports: [Search],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: OpenMeteoLocationSearchService,
+          useClass: OpenMeteoLocationSearchHttpService,
+        },
+      ],
     });
   });
 
