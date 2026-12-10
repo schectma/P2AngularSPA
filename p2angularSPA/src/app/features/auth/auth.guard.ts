@@ -11,7 +11,7 @@ export const authGuard: CanActivateFn = (route, state) => {
   return authService.checkSession().pipe(
     map(() => true),
     catchError(() => {
-        authService.currentUser.set(null);
+        authService.logout().subscribe();
         return of(
           router.createUrlTree(['/login'], {
             queryParams: { returnUrl: state.url }
