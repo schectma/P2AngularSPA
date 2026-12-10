@@ -19,6 +19,10 @@ class AuthServiceStub {
       ? of({ user: { username: 'test-user' } })
       : throwError(() => new Error('401'));
   }
+  logout(): Observable<void> {
+    this.currentUser.set(null);
+    return of(undefined);
+  }
 }
 
 describe('routes', () => {

@@ -52,6 +52,16 @@ describe('AuthService', () => {
     await expect(firstValueFrom(TestBed.inject(AuthService).checkSession())).rejects.toThrow();
   });
 
+  it('fails the session check when the stored user is not a registered account', async () => {
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ username: 'unknown' }));
+
+    const service = TestBed.inject(AuthService);
+
+    expect(service.currentUser()).toBeNull();
+    expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+    await expect(firstValueFrom(service.checkSession())).rejects.toThrow();
+  });
+
   it('restores a stored session, as after a page refresh', async () => {
     sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ username: 'demo' }));
 
