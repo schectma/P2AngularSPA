@@ -10,6 +10,38 @@ import { Search } from './search';
 
 const BOSTON = { id: 1, name: 'Boston', country: 'United States', latitude: 42, longitude: -71 };
 
+// Made-up mix of countries and populations, in an order no sort option produces.
+// Massachusetts comes before Illinois so the name sort has to break the tie by region.
+const MIXED_RESULTS = [
+  { id: 10, name: 'Springvale', country: 'Australia', latitude: -38, longitude: 145 },
+  {
+    id: 13,
+    name: 'Springfield',
+    country: 'United States',
+    admin1: 'Massachusetts',
+    latitude: 42,
+    longitude: -73,
+    population: 155000,
+  },
+  {
+    id: 12,
+    name: 'Springfield Lakes',
+    country: 'Australia',
+    latitude: -28,
+    longitude: 153,
+    population: 20000,
+  },
+  {
+    id: 11,
+    name: 'Springfield',
+    country: 'United States',
+    admin1: 'Illinois',
+    latitude: 40,
+    longitude: -90,
+    population: 114000,
+  },
+];
+
 describe('Search', () => {
   beforeEach(() => {
     stubLocalStorage();
@@ -46,6 +78,31 @@ describe('Search', () => {
     );
 
     return { fixture, page, request };
+  }
+
+  function showMixedResults() {
+    const { fixture, page, request } = submitBoston();
+    request.flush({ results: MIXED_RESULTS });
+    fixture.detectChanges();
+    return { fixture, page };
+  }
+
+  function choose(page: HTMLElement, label: string, value: string) {
+    const select = [...page.querySelectorAll('label')]
+      .find((element) => element.textContent?.includes(label))!
+      .querySelector('select')!;
+    select.value = value;
+    select.dispatchEvent(new Event('change'));
+  }
+
+  function shownCities(page: HTMLElement) {
+    return [...page.querySelectorAll('app-location-results li')].map((item) =>
+      item.textContent!.replace(/\s+/g, ' ').trim(),
+    );
+  }
+
+  function resultCount(page: HTMLElement) {
+    return page.querySelector('[role="status"]')?.textContent?.trim();
   }
 
   it.each([
@@ -90,7 +147,9 @@ describe('Search', () => {
     request.flush({ results: [BOSTON] });
     fixture.detectChanges();
 
-    expect(page.querySelector<HTMLButtonElement>('app-location-results button')?.disabled).toBe(true);
+    expect(page.querySelector<HTMLButtonElement>('app-location-results button')?.disabled).toBe(
+      true,
+    );
   });
 
   it('saves a city to the dashboard list when logged in', () => {
@@ -102,13 +161,77 @@ describe('Search', () => {
 
     save.click();
     fixture.detectChanges();
-    expect(TestBed.inject(SavedCitiesService).cities().map((city) => city.name)).toEqual(['Boston']);
+    expect(
+      TestBed.inject(SavedCitiesService)
+        .cities()
+        .map((city) => city.name),
+    ).toEqual(['Boston']);
     expect(page.querySelector('.save-status')?.textContent).toBe('Saved Boston to your dashboard.');
 
     save.click();
     fixture.detectChanges();
     expect(TestBed.inject(SavedCitiesService).cities()).toHaveLength(1);
     expect(page.querySelector('.save-status')?.textContent).toBe('Boston is already saved.');
+  });
+
+  it('filters results by country and shows how many are hidden', () => {
+    const { fixture, page } = showMixedResults();
+    expect(resultCount(page)).toBe('4 results');
+
+    choose(page, 'Country', 'Australia');
+    fixture.detectChanges();
+    const cities = shownCities(page);
+    expect(cities).toHaveLength(2);
+    expect(cities[0]).toContain('Springvale');
+    expect(cities[1]).toContain('Springfield Lakes');
+    expect(resultCount(page)).toBe('Showing 2 of 4 results');
+
+    choose(page, 'Country', '');
+    fixture.detectChanges();
+    expect(shownCities(page)).toHaveLength(4);
+    expect(resultCount(page)).toBe('4 results');
+  });
+
+  it('sorts results by name, then by region for cities with the same name', () => {
+    const { fixture, page } = showMixedResults();
+
+    choose(page, 'Sort by', 'name');
+    fixture.detectChanges();
+
+    const cities = shownCities(page);
+    expect(cities[0]).toContain('Illinois');
+    expect(cities[1]).toContain('Massachusetts');
+    expect(cities[2]).toContain('Springfield Lakes');
+    expect(cities[3]).toContain('Springvale');
+  });
+
+  it('sorts results by population, largest first, with unknown populations last', () => {
+    const { fixture, page } = showMixedResults();
+
+    choose(page, 'Sort by', 'population');
+    fixture.detectChanges();
+
+    const cities = shownCities(page);
+    expect(cities[0]).toContain('Massachusetts');
+    expect(cities[1]).toContain('Illinois');
+    expect(cities[2]).toContain('Springfield Lakes');
+    expect(cities[3]).toContain('Springvale');
+  });
+
+  it('clears the country filter when a new search starts', () => {
+    const { fixture, page } = showMixedResults();
+    choose(page, 'Country', 'Australia');
+    fixture.detectChanges();
+
+    page.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne((req) => req.params.get('name') === 'Boston')
+      .flush({ results: MIXED_RESULTS });
+    fixture.detectChanges();
+
+    expect(shownCities(page)).toHaveLength(4);
+    expect(resultCount(page)).toBe('4 results');
   });
 
   it('explains when Open-Meteo is temporarily unavailable', () => {

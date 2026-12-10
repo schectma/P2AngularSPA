@@ -13,6 +13,7 @@ interface OpenMeteoGeocodingResult {
   country?: string;
   postcodes?: string[];
   admin1?: string;
+  population?: number;
 }
 
 interface OpenMeteoGeocodingResponse {
@@ -43,6 +44,7 @@ export class OpenMeteoLocationSearchHttpService extends OpenMeteoLocationSearchS
             country: location.country ?? '',
             postcodes: location.postcodes ?? [],
             ...(location.admin1 === undefined ? {} : { admin1: location.admin1 }),
+            ...(location.population === undefined ? {} : { population: location.population }),
           })),
         ),
       );
