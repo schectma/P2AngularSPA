@@ -42,7 +42,23 @@ describe('Forecast', () => {
     expect(current).toHaveBeenCalledWith(city.latitude, city.longitude);
     expect(page.textContent).toContain(city.name);
     expect(page.textContent).toContain('Current conditions');
-    expect(page.querySelector('.temperature')?.textContent).toContain('°C');
+    expect(page.querySelector('.temperature')?.textContent).toContain('18 °C');
+    expect(page.textContent).toContain('Overcast');
+
+    const stats = page.querySelector('.stats')?.textContent ?? '';
+    expect(stats).toContain('18 °C');
+    expect(stats).toContain('72%');
+    expect(stats).toContain('0 mm');
+  });
+
+  it('shows a message when current conditions are unavailable', async () => {
+    current.mockReturnValue(of(undefined));
+    const page = await openCity(city.id);
+
+    expect(current).toHaveBeenCalledWith(city.latitude, city.longitude);
+    expect(page.textContent).toContain('Current conditions are unavailable.');
+    expect(page.textContent).not.toContain('Could not load current conditions');
+    expect(page.querySelector('.temperature')).toBeNull();
   });
 
   it('shows an error when the current request fails', async () => {
