@@ -1,8 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { map, of } from 'rxjs';
 import type { Observable } from 'rxjs';
 import type { GeoLocation } from '../models/location.model';
+import { ApiHttpService } from './api-http.service';
 import { OpenMeteoLocationSearchService } from './open-meteo-location-search.service';
 
 interface OpenMeteoGeocodingResult {
@@ -22,7 +23,7 @@ interface OpenMeteoGeocodingResponse {
 
 @Injectable({ providedIn: 'root' })
 export class OpenMeteoLocationSearchHttpService extends OpenMeteoLocationSearchService {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(ApiHttpService);
 
   searchLocations(query: string): Observable<GeoLocation[]> {
     const name = query.trim();
@@ -30,10 +31,13 @@ export class OpenMeteoLocationSearchHttpService extends OpenMeteoLocationSearchS
       return of([]);
     }
 
-    return this.http
-      .get<OpenMeteoGeocodingResponse>('https://geocoding-api.open-meteo.com/v1/search', {
-        params: { name, count: 20, language: 'en' },
-      })
+    const params = new HttpParams()
+      .set('name', name)
+      .set('count', 20)
+      .set('language', 'en');
+
+    return this.api
+      .get<OpenMeteoGeocodingResponse>('https://geocoding-api.open-meteo.com/v1/search', params)
       .pipe(
         map((response) =>
           (response.results ?? []).map((location) => ({

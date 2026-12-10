@@ -1,10 +1,11 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
+import { ApiHttpError } from '../services/api-http.service';
 import { OpenMeteoLocationSearchHttpService } from '../services/open-meteo-location-search-http.service';
 import { OpenMeteoLocationSearchService } from '../services/open-meteo-location-search.service';
 
@@ -82,5 +83,21 @@ describe('OpenMeteoLocationSearchHttpService', () => {
       .flush({ results: [] });
 
     await expect(result).resolves.toEqual([]);
+  });
+
+  it('classifies geocoding API errors with the shared HTTP error handling', async () => {
+    const result = firstValueFrom(service.searchLocations('London'));
+    httpTestingController
+      .expectOne((req) => req.params.get('name') === 'London')
+      .flush(null, { status: 429, statusText: 'Too Many Requests' });
+
+    const error = await result.catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ApiHttpError);
+    expect(error).toMatchObject({
+      kind: 'rate-limited',
+      status: 429,
+      originalError: expect.any(HttpErrorResponse),
+    });
   });
 });

@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { GeoLocation } from '../../../core/models/location.model';
+import { ApiHttpError } from '../../../core/services/api-http.service';
 import { OpenMeteoLocationSearchService } from '../../../core/services/open-meteo-location-search.service';
 
 type SearchState =
@@ -10,16 +11,18 @@ type SearchState =
   | { status: 'loaded'; matches: GeoLocation[] };
 
 function getSearchErrorMessage(error: unknown): string {
-  if (!(error instanceof HttpErrorResponse)) {
+  const status =
+    error instanceof ApiHttpError || error instanceof HttpErrorResponse ? error.status : null;
+  if (status === null) {
     return 'City search failed. Please try again.';
   }
-  if (error.status === 0) {
+  if (status === 0) {
     return 'Unable to reach the city search service. Check your internet connection and try again.';
   }
-  if (error.status === 429) {
+  if (status === 429) {
     return 'Too many searches. Please wait a moment and try again.';
   }
-  if (error.status >= 500) {
+  if (status >= 500) {
     return 'The city search service is temporarily unavailable. Please try again.';
   }
   return 'The city search service could not process your request. Check the city name and try again.';
