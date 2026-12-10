@@ -12,7 +12,7 @@ class AuthServiceStub {
   loggedIn = true;
   checkSession(): Observable<AuthResponse> {
     return this.loggedIn
-      ? of({ user: { id: 1, username: 'test-user', name: 'Test User' } })
+      ? of({ user: { username: 'test-user' } })
       : throwError(() => new Error('401'));
   }
 }

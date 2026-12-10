@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 
 import{
@@ -6,12 +6,7 @@ import{
     AuthResponse,
     User
 } from '../models/auth.model';
-
-// The project has no backend (see the project brief), so login is simulated in the browser.
-// These are made-up demo credentials and are visible in the bundle: never put a real password here.
-const DEMO_ACCOUNTS: ReadonlyArray<LoginRequest & { user: User }> = [
-    { username: 'demo', password: 'password', user: { id: 1, username: 'demo', name: 'Demo User' } }
-];
+import { UserService } from '../../../core/services/user.service';
 
 export const SESSION_STORAGE_KEY = 'city-weather.user';
 
@@ -19,20 +14,21 @@ export const SESSION_STORAGE_KEY = 'city-weather.user';
     providedIn: 'root'
 })
 export class AuthService{
+    private readonly users = inject(UserService);
+
     // Restored from sessionStorage so a page refresh keeps the user logged in until the tab closes.
     currentUser = signal<User | null>(readStoredUser());
     isLoggedIn = computed(() => this.currentUser() !== null);
 
-    //Login for an existing user
+    // The project has no backend (see the project brief), so login checks the users stored in the browser.
     login(credentials: LoginRequest): Observable<AuthResponse>{
-        const account = DEMO_ACCOUNTS.find(a =>
-            a.username === credentials.username && a.password === credentials.password
-        );
-        if (!account) {
+        const account = this.users.find(credentials.username);
+        if (!account || account.password !== credentials.password) {
             return throwError(() => new Error('Invalid username or password'));
         }
-        this.setUser(account.user);
-        return of({ user: account.user });
+        const user: User = { username: account.username };
+        this.setUser(user);
+        return of({ user });
     }
 
     //Check if the user has an active session
@@ -63,11 +59,9 @@ function readStoredUser(): User | null {
         const value: unknown = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) ?? 'null');
         if (
             typeof value === 'object' && value !== null &&
-            typeof (value as User).id === 'number' &&
-            typeof (value as User).username === 'string' &&
-            typeof (value as User).name === 'string'
+            typeof (value as User).username === 'string'
         ) {
-            return value as User;
+            return { username: (value as User).username };
         }
     } catch {
         // Invalid JSON falls through to logged out.
