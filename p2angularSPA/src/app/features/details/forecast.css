@@ -1,0 +1,88 @@
+:host {
+  display: block;
+  max-width: 60rem;
+  margin-inline: auto;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: #303ba8;
+  font-weight: 700;
+}
+
+a:focus-visible {
+  outline: 2px solid #334bc7;
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  margin-block: 0.25rem 0.75rem;
+}
+
+h2 {
+  margin-bottom: 0.625rem;
+  font-size: 1.25rem;
+}
+
+.location {
+  margin-bottom: 1.25rem;
+}
+
+.location h2 {
+  margin-bottom: 0.125rem;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+.location p,
+dt {
+  color: #52617a;
+}
+
+section + section {
+  margin-top: 1.5rem;
+}
+
+.panel {
+  margin: 0;
+  border: 1px solid #d8e4ed;
+  border-radius: 0.875rem;
+  background: #fff;
+}
+
+.current {
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border-color: #dce3fb;
+  background: #eef1ff;
+}
+
+.current-reading,
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+}
+
+.temperature {
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+
+.stats {
+  gap: 0.625rem 1.75rem;
+  margin: 1rem 0 0;
+}
+
+dd {
+  margin: 0;
+  font-weight: 700;
+}
