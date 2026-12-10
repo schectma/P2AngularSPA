@@ -10,12 +10,6 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/components/login').then((m) => m.Login),
   },
   {
-    path: 'profile',
-    title: 'My profile | City Weather',
-    canActivate: [authGuard],
-    loadComponent: () => import('./features/user/user-profile').then((m) => m.UserProfilePage),
-  },
-  {
     path: 'search',
     title: 'Find a city | City Weather',
     loadComponent: () => import('./features/search/search').then((m) => m.Search),
