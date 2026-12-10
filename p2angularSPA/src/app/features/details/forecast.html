@@ -10,16 +10,19 @@
   <app-api-status [state]="weatherState()" />
 
   @if (weatherState().data; as current) {
+    @let condition = describeWeather(current.weatherCode, current.isDay);
     <section class="panel current" aria-labelledby="current-title">
       <h2 id="current-title">Current conditions</h2>
       <div class="current-reading">
-        <strong class="temperature">{{ current.temperature | number: '1.0-0' }} °C</strong>
-        <span>{{ conditions(current.weatherCode) }}</span>
+        <strong class="temperature">{{ current.temperature | number: '1.0-0' }} °F</strong>
+        <span class="condition"
+          ><app-weather-icon [name]="condition.icon" />{{ condition.label }}</span
+        >
       </div>
       <dl class="stats">
         <div>
           <dt>Feels like</dt>
-          <dd>{{ current.apparentTemperature | number: '1.0-0' }} °C</dd>
+          <dd>{{ current.apparentTemperature | number: '1.0-0' }} °F</dd>
         </div>
         <div>
           <dt>Humidity</dt>
@@ -32,6 +35,9 @@
       </dl>
     </section>
   }
+
+  <!-- The hourly strip (#118) and daily forecast (#117) render from forecastState().data below. -->
+  <app-api-status [state]="forecastState()" />
 } @else {
   <p>Choose a saved city from the Dashboard to view its forecast.</p>
 }

@@ -71,6 +71,13 @@ section + section {
   gap: 0.5rem 1rem;
 }
 
+.condition {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  align-self: center;
+}
+
 .temperature {
   font-size: clamp(2rem, 7vw, 3.5rem);
   line-height: 1.1;
