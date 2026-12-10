@@ -21,6 +21,7 @@ const CURRENT: CurrentConditions = {
   humidity: 72,
   weatherCode: 3,
   precipitation: 0,
+  windSpeed: 6.2,
   isDay: true,
 };
 

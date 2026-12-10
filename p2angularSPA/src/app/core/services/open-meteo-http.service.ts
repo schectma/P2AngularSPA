@@ -16,6 +16,7 @@ interface OpenMeteoCurrentResponse {
     relative_humidity_2m: number;
     weather_code: number;
     precipitation: number;
+    wind_speed_10m: number;
     is_day: number;
   } | null;
 }
@@ -63,7 +64,7 @@ export class OpenMeteoHttpService extends OpenMeteoService {
       .set('longitude', longitude)
       .set(
         'current',
-        'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code',
+        'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m',
       )
       .set('temperature_unit', 'fahrenheit');
 
@@ -78,6 +79,7 @@ export class OpenMeteoHttpService extends OpenMeteoService {
                 humidity: current.relative_humidity_2m,
                 weatherCode: current.weather_code,
                 precipitation: current.precipitation,
+                windSpeed: current.wind_speed_10m,
                 isDay: current.is_day === 1,
               }
             : undefined,
