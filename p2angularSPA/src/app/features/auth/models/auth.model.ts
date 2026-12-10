@@ -3,10 +3,9 @@ export interface LoginRequest{
     password: string;
 }
 
+// The logged-in user kept in the session. The password and saved locations stay in UserService.
 export interface User{
-    id: number;
     username: string;
-    name: string;
 }
 
 export interface AuthResponse{

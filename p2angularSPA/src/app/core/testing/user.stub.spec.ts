@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import { MOCK_USER, createUserStub } from "./user.mock";
 
 describe("User test data", () => {
-  it("provides a mock user with a username and password", () => {
+  it("provides a mock user with a username, password and no saved locations", () => {
     expect(MOCK_USER).toEqual({
       username: "weather-fan",
       password: "mock-password",
+      savedLocations: [],
     });
   });
 
@@ -13,6 +14,7 @@ describe("User test data", () => {
     expect(createUserStub()).toEqual({
       username: "test-user",
       password: "test-password",
+      savedLocations: [],
     });
   });
 
@@ -20,6 +22,7 @@ describe("User test data", () => {
     expect(createUserStub({ username: "custom-user" })).toEqual({
       username: "custom-user",
       password: "test-password",
+      savedLocations: [],
     });
   });
 });
