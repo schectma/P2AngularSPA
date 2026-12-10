@@ -1,6 +1,6 @@
 <h1>Find a city</h1>
 
-<form novalidate (submit)="$event.preventDefault(); search()">
+<form novalidate (submit)="$event.preventDefault(); searchService.search()">
   <label for="city-name">City name</label>
   <div class="controls">
     <input
@@ -9,31 +9,39 @@
       type="search"
       required
       minlength="2"
-      [attr.aria-invalid]="validationMessage() ? 'true' : null"
-      [attr.aria-describedby]="validationMessage() ? 'city-name-error' : null"
-      (input)="query.set(cityName.value)"
+      [attr.aria-invalid]="searchService.validationMessage() ? 'true' : null"
+      [attr.aria-describedby]="searchService.validationMessage() ? 'city-name-error' : null"
+      (input)="searchService.setQuery(cityName.value)"
     />
-    <button type="submit" [disabled]="state().status === 'loading'">Search</button>
+    <button type="submit" [disabled]="searchService.state().status === 'loading'">Search</button>
   </div>
-  @if (validationMessage(); as message) {
+  @if (searchService.validationMessage(); as message) {
     <p id="city-name-error" class="field-error" role="alert">{{ message }}</p>
   }
 </form>
 
-@if (state().status === 'loaded' && countries().length) {
+@if (searchService.state().status === 'loaded' && searchService.countries().length) {
   <div class="controls filters">
     <label>
       Country
-      <select #countrySelect [value]="country()" (change)="country.set(countrySelect.value)">
+      <select
+        #countrySelect
+        [value]="searchService.country()"
+        (change)="searchService.setCountry(countrySelect.value)"
+      >
         <option value="">All countries</option>
-        @for (name of countries(); track name) {
+        @for (name of searchService.countries(); track name) {
           <option [value]="name">{{ name }}</option>
         }
       </select>
     </label>
     <label>
       Sort by
-      <select #sortSelect [value]="sort()" (change)="sort.set(sortSelect.value)">
+      <select
+        #sortSelect
+        [value]="searchService.sort()"
+        (change)="searchService.setSort(sortSelect.value)"
+      >
         <option value="relevance">Relevance</option>
         <option value="name">Name</option>
         <option value="population">Population</option>
@@ -43,15 +51,20 @@
 }
 
 <div role="status">
-  @switch (state().status) {
+  @switch (searchService.state().status) {
     @case ('loading') {
       <p>Searching for cities…</p>
     }
     @case ('loaded') {
-      @if (results().length < totalResults()) {
-        <p>Showing {{ results().length }} of {{ totalResults() }} results</p>
-      } @else if (results().length) {
-        <p>{{ results().length }} {{ results().length === 1 ? 'result' : 'results' }}</p>
+      @if (searchService.results().length < searchService.totalResults()) {
+        <p>
+          Showing {{ searchService.results().length }} of {{ searchService.totalResults() }} results
+        </p>
+      } @else if (searchService.results().length) {
+        <p>
+          {{ searchService.results().length }}
+          {{ searchService.results().length === 1 ? 'result' : 'results' }}
+        </p>
       } @else {
         <p>No cities found. Try another name.</p>
       }
@@ -59,7 +72,7 @@
   }
 </div>
 
-@if (state(); as searchState) {
+@if (searchService.state(); as searchState) {
   @if (searchState.status === 'error') {
     <p class="search-error" role="alert">{{ searchState.message }}</p>
   }
@@ -68,7 +81,7 @@
 <p class="save-status" role="status">{{ saveMessage() }}</p>
 
 <app-location-results
-  [locations]="results()"
+  [locations]="searchService.results()"
   [canSave]="auth.isLoggedIn()"
-  (saveLocation)="save($event)"
+  (saveLocation)="saveLocation($event)"
 />

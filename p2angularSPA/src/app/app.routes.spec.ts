@@ -5,6 +5,8 @@ import { routes } from './app.routes';
 import { computed, signal } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { OpenMeteoLocationSearchService } from './core/services/open-meteo-location-search.service';
+import { OpenMeteoServiceStub } from './core/stubs/open-meteo.service.stub';
+import { OpenMeteoService } from './core/services/open-meteo.service';
 import { AuthService } from './features/auth/services/auth.service';
 import { AuthResponse, User } from './features/auth/models/auth.model';
 
@@ -26,6 +28,7 @@ describe('routes', () => {
         provideRouter(routes),
         { provide: AuthService, useClass: AuthServiceStub },
         { provide: OpenMeteoLocationSearchService, useValue: { searchLocations: () => of([]) } },
+        { provide: OpenMeteoService, useClass: OpenMeteoServiceStub },
       ],
     });
   });
