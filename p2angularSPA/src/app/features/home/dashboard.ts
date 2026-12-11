@@ -14,12 +14,42 @@ export interface SavedCityCard {
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="dashboard-header">
-      <h1>Dashboard</h1>
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">CITY WEATHER</div>
+        <h1>Dashboard</h1>
+        <p>Current conditions for the cities you care about.</p>
+      </div>
       <a class="primary" routerLink="/search">+ Add city</a>
     </div>
 
-    <section aria-labelledby="saved-cities-title">
+    <section class="hero" aria-label="Featured forecast">
+      @if (cities()[0]; as city) {
+        <div class="hero-copy">
+          <div class="hero-label"><span></span> FEATURED CITY</div>
+          <h2>{{ city.location.name }}</h2>
+          <p>{{ city.location.country }}</p>
+        </div>
+        <a
+          class="hero-action"
+          [routerLink]="['/forecast', city.location.id]"
+          [queryParams]="{
+            city: city.location.name,
+            region: city.location.admin1,
+            country: city.location.country,
+          }"
+          >View forecast ›</a
+        >
+      } @else {
+        <div class="hero-copy">
+          <div class="hero-label"><span></span> SAVED FORECASTS</div>
+          <h2>Your city forecasts</h2>
+          <p>Save a city to view its forecast here.</p>
+        </div>
+        <a class="hero-action" routerLink="/search">Find a city ›</a>
+      }
+    </section>
+    <section class="cities" aria-labelledby="saved-cities-title">
       <h2 id="saved-cities-title">Saved cities</h2>
       @if (cities().length) {
         <ul class="responsive-grid city-grid" role="list">
@@ -38,7 +68,7 @@ export interface SavedCityCard {
                 <p class="weather">Weather unavailable</p>
               }
               <a
-                class="details-link"
+                class="details-link card-link"
                 [routerLink]="['/forecast', city.location.id]"
                 [queryParams]="{
                   city: city.location.name,
@@ -54,13 +84,15 @@ export interface SavedCityCard {
                 [attr.aria-label]="'Remove ' + city.location.name"
                 (click)="savedCities.remove(city.location.id)"
               >
-                Remove
+                ×
               </button>
             </li>
           }
         </ul>
       } @else {
-        <p class="card">No saved cities yet.</p>
+        <a class="add-tile" routerLink="/search"
+          ><strong>No saved cities yet.</strong> + Add city</a
+        >
       }
     </section>
   `,

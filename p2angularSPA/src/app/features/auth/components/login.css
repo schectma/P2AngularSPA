@@ -1,33 +1,27 @@
-.login-container {
-  max-width: 400px;
-  margin: 80px auto;
-  padding: 30px;
-
-  background-color: var(--background-color);
-  color: var(--text-color);
-
-  border-radius: 8px;
+.login-panel {
+  width: min(100%, 420px);
+  margin: 22px auto;
+  padding: 25px;
+  box-shadow: 0 4px 20px #1724480d;
 }
-
-.login-container h1 {
-  text-align: center;
+.login-panel h1 {
+  font-size: 34px;
 }
-
-.login-container input {
+.login-panel label {
+  margin-top: 14px;
+}
+.login-panel input,
+.login-panel .primary {
   width: 100%;
-  padding: 10px;
-  margin-bottom: 15px;
-  box-sizing: border-box;
 }
-
-.login-container button {
-  width: 100%;
-  padding: 12px;
-
-  background-color: var(--primary-color);
-  color: white;
-
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
+.login-panel .primary {
+  margin-top: 16px;
+}
+.login-panel .demo-note {
+  font-size: 13px;
+  margin: 12px 0 5px;
+}
+.login-panel .error {
+  color: #a02235;
+  margin-top: 10px;
 }
