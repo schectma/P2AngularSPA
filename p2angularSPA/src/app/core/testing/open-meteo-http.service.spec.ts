@@ -40,7 +40,9 @@ describe('OpenMeteoHttpService', () => {
         req.params.get('longitude') === '-122.3' &&
         req.params.get('current') ===
           'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m' &&
-        req.params.get('temperature_unit') === 'fahrenheit',
+        req.params.get('temperature_unit') === 'fahrenheit' &&
+        req.params.get('wind_speed_unit') === 'mph' &&
+        req.params.get('precipitation_unit') === 'inch',
     );
 
     request.flush({
@@ -103,6 +105,8 @@ describe('OpenMeteoHttpService', () => {
         req.params.get('forecast_days') === '7' &&
         req.params.get('forecast_hours') === '24' &&
         req.params.get('temperature_unit') === 'fahrenheit' &&
+        req.params.get('wind_speed_unit') === 'mph' &&
+        req.params.get('precipitation_unit') === 'inch' &&
         req.params.get('timezone') === 'auto',
     );
 

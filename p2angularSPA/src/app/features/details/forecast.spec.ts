@@ -53,11 +53,11 @@ describe('Forecast', () => {
     expect(page.querySelector('.high-low')?.textContent).toContain('Feels like: 18 °F');
     const aspects = page.querySelector('.aspect-grid')?.textContent ?? '';
     expect(aspects).toContain('Humidity72%');
-    expect(aspects).toContain('Wind6 km/h');
+    expect(aspects).toContain('Wind6 mph');
     expect(aspects).toContain('UV index1.2');
-    expect(aspects).toContain('Precipitation10% chance0 mm');
-    expect(aspects).toContain('Sunrise07:42');
-    expect(aspects).toContain('Sunset16:18');
+    expect(aspects).toContain('Precipitation10% chance0 in');
+    expect(aspects).toContain('Sunrise7:42 AM');
+    expect(aspects).toContain('Sunset4:18 PM');
   });
 
   it('shows a message when current conditions are unavailable', async () => {

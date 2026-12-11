@@ -37,7 +37,7 @@
           </div>
           <div class="aspect">
             <dt>Wind</dt>
-            <dd>{{ current.windSpeed | number: '1.0-0' }} km/h</dd>
+            <dd>{{ current.windSpeed | number: '1.0-0' }} mph</dd>
           </div>
           <div class="aspect">
             <dt>UV index</dt>
@@ -47,16 +47,16 @@
             <dt>Precipitation</dt>
             <dd>
               <span>{{ today.precipitationProbability }}% chance</span>
-              <span>{{ current.precipitation | number: '1.0-1' }} mm</span>
+              <span>{{ current.precipitation | number: '1.0-1' }} in</span>
             </dd>
           </div>
           <div class="aspect">
             <dt>Sunrise</dt>
-            <dd>{{ today.sunrise.slice(-5) }}</dd>
+            <dd>{{ formatTime(today.sunrise) }}</dd>
           </div>
           <div class="aspect">
             <dt>Sunset</dt>
-            <dd>{{ today.sunset.slice(-5) }}</dd>
+            <dd>{{ formatTime(today.sunset) }}</dd>
           </div>
         </dl>
       </section>
