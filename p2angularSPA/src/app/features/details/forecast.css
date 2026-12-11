@@ -182,3 +182,141 @@ section + section {
     justify-items: center;
   }
 }
+.daily-forecast {
+  margin-top: 1.5rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+}
+.daily-header {
+  margin-bottom: 1rem;
+}
+
+.daily-header h2 {
+  margin-bottom: 0.25rem;
+  font-size: 1.375rem;
+  color: #172e47;
+}
+
+.daily-header p {
+  color: #52617a;
+  font-size: 0.875rem;
+}
+
+.daily-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.daily-row {
+  display: grid;
+  grid-template-columns:
+    minmax(6rem, 0.85fr)
+    minmax(10rem, 1.5fr)
+    minmax(6rem, 0.8fr)
+    auto;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-top: 1px solid #e7edf3;
+}
+
+.daily-date-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.daily-day {
+  color: #172e47;
+  font-size: 0.95rem;
+}
+
+.daily-date {
+  color: #718096;
+  font-size: 0.8rem;
+}
+
+.daily-condition {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.condition-description {
+  color: #52617a;
+  font-size: 0.9rem;
+}
+
+.daily-precipitation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.precipitation-label,
+.temperature-label {
+  color: #718096;
+  font-size: 0.75rem;
+}
+
+.daily-precipitation strong {
+  color: #172e47;
+  font-size: 0.9rem;
+}
+
+.daily-temperatures {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  white-space: nowrap;
+}
+
+.temperature-low {
+  color: #718096;
+  font-weight: 500;
+}
+
+.temperature-high {
+  color: #172e47;
+  font-weight: 700;
+}
+
+.temperature-label {
+  display: none;
+}
+
+/* Responsive layout */
+
+@media (max-width: 640px) {
+  .daily-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "date temperatures"
+      "condition precipitation";
+    gap: 0.75rem 1rem;
+  }
+
+  .daily-date-block {
+    grid-area: date;
+  }
+
+  .daily-condition {
+    grid-area: condition;
+  }
+
+  .daily-precipitation {
+    grid-area: precipitation;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .daily-temperatures {
+    grid-area: temperatures;
+    justify-content: flex-end;
+  }
+
+  .temperature-label {
+    display: inline;
+    margin-right: 0.2rem;
+  }
+}

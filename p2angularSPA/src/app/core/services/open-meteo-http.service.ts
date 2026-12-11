@@ -110,6 +110,7 @@ export class OpenMeteoHttpService extends OpenMeteoService {
       .set('temperature_unit', 'fahrenheit')
       .set('wind_speed_unit', 'mph')
       .set('precipitation_unit', 'inch')
+      .set('forecast_days', 8)
       .set('timezone', 'auto');
 
     return this.api

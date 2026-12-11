@@ -7,6 +7,7 @@ import { vi } from 'vitest';
 import { MOCK_CURRENT_CONDITIONS } from '../../core/mocks/current.mock';
 import { MOCK_FORECAST_CONDITIONS } from '../../core/mocks/forecast.mock';
 import { MOCK_LOCATIONS } from '../../core/mocks/location.mock';
+import type { DailyForecast } from '../../core/models/forecast.model';
 import { OpenMeteoService } from '../../core/services/open-meteo.service';
 import { SavedCitiesService } from '../../core/services/saved-cities.service';
 import { Forecast } from './forecast';
@@ -15,10 +16,35 @@ describe('Forecast', () => {
   const city = MOCK_LOCATIONS[0];
   const current = vi.fn();
   const forecast = vi.fn();
+  const dailyForecast = vi.fn();
 
   beforeEach(() => {
     current.mockReset().mockReturnValue(of(MOCK_CURRENT_CONDITIONS[0]));
     forecast.mockReset().mockReturnValue(of(MOCK_FORECAST_CONDITIONS[0]));
+
+  const mockDailyForecast: DailyForecast[] = Array.from({ length: 8 },
+    (_, index) => ({
+      date: `2026-12-${String(11 + index).padStart(2, '0')}`,
+      weatherCode: 3,
+      maxTemperature: 20,
+      minTemperature: 10,
+      precipitationProbability: 20,
+      precipitationSum: 1,
+      sunrise: '2026-12-11T07:00',
+      sunset: '2026-12-11T17:00',
+      uvIndex: 2,
+    }),
+  );
+
+  beforeEach(() => {
+    current.mockReset().mockReturnValue(of(MOCK_CURRENT_CONDITIONS[0]));
+    dailyForecast.mockReset()
+      .mockReturnValue(
+        of({
+          hourly: [],
+          daily: mockDailyForecast,
+        }),
+      );
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'forecast/:id', component: Forecast }]),
@@ -26,6 +52,7 @@ describe('Forecast', () => {
         {
           provide: OpenMeteoService,
           useValue: { getCurrentConditions: current, getForecast: forecast },
+
         },
       ],
     });
@@ -108,5 +135,86 @@ describe('Forecast', () => {
     expect(page.textContent).toContain('Choose a saved city');
     expect(current).not.toHaveBeenCalled();
     expect(forecast).not.toHaveBeenCalled();
+  });
+
+  it('loads the daily forecast using the selected city coordinates', async () => {
+    await openCity(city.id);
+
+    expect(dailyForecast).toHaveBeenCalledWith(
+      city.latitude,
+      city.longitude,
+    );
+  });
+
+  it('displays exactly seven future days and excludes today', async () => {
+    const page = await openCity(city.id);
+
+    const rows = page.querySelectorAll('.daily-row');
+
+    expect(rows.length).toBe(7);
+
+    // The first API entry represents today, December 11.
+    expect(page.textContent).not.toContain('Dec 11');
+
+    // The next entry should be the first displayed day.
+    expect(rows[0].textContent).toContain('Tomorrow');
+    expect(rows[0].textContent).toContain('Dec 12');
+  });
+
+  it('converts daily minimum and maximum temperatures to Fahrenheit', async () => {
+    const page = await openCity(city.id);
+
+    const firstDay = page.querySelector('.daily-row')?.textContent ?? '';
+
+    // 10°C = 50°F and 20°C = 68°F.
+    expect(firstDay).toContain('50°F');
+    expect(firstDay).toContain('68°F');
+  });
+
+  it('displays daily weather descriptions and precipitation probabilities', async () => {
+    const page = await openCity(city.id);
+
+    const firstDay = page.querySelector('.daily-row')?.textContent ?? '';
+
+    expect(firstDay).toContain('Overcast');
+    expect(firstDay).toContain('20%');
+  });
+
+  it('shows a message when the daily forecast is unavailable', async () => {
+    dailyForecast.mockReturnValue(of(undefined));
+
+    const page = await openCity(city.id);
+
+    expect(page.textContent).toContain(
+      'The seven-day forecast is unavailable.',
+    );
+  });
+
+  it('shows an empty message when no daily forecast entries are returned', async () => {
+    dailyForecast.mockReturnValue(
+      of({
+        hourly: [],
+        daily: [],
+      }),
+    );
+
+    const page = await openCity(city.id);
+
+    expect(page.textContent).toContain(
+      'No seven-day forecast is currently available.',
+    );
+  });
+
+  it('shows an error when the daily forecast request fails', async () => {
+    dailyForecast.mockReturnValue(
+      throwError(() => new Error('Unavailable')),
+    );
+
+    const page = await openCity(city.id);
+
+    expect(page.querySelector('[role=alert]')?.textContent).toContain(
+      'Could not load the seven-day forecast',
+    );
+  });
   });
 });

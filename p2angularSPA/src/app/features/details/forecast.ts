@@ -15,6 +15,7 @@ import { ApiStatus } from '../../shared/components/api-status/api-status';
 import { WeatherIcon } from '../../shared/components/weather-icon/weather-icon';
 import { describeWeather } from '../../shared/utils/weather-code';
 import { HourlyStrip } from './hourly-strip/hourly-strip';
+import { DailyForecast } from '../../core/models/forecast.model';
 
 @Component({
   selector: 'app-forecast',
@@ -86,6 +87,103 @@ export class Forecast {
         }),
       ),
       { initialValue: { data: null, loading: true, error: null } as ApiState<T> },
-    );
+    )};
+  protected readonly dailyForecastState = toSignal(
+    toObservable(this.city).pipe(
+      switchMap((city) => {
+        const service = this.weather;
+
+        if (!city) {
+          return of<ApiState<DailyForecast[]>>({
+            data: null,
+            loading: false,
+            error: null,
+          });
+        }
+
+        if (!service) {
+          return of<ApiState<DailyForecast[]>>({
+            data: null,
+            loading: false,
+            error: 'The forecast service is unavailable.',
+          });
+        }
+
+        return service.getForecast(city.latitude, city.longitude).pipe(
+          map((forecast): ApiState<DailyForecast[]> => {
+            if (!forecast) {
+              return {
+                data: null,
+                loading: false,
+                error: 'The seven-day forecast is unavailable.',
+              };
+            }
+
+            // Exclude today and keep the next seven days.
+            return {
+              data: forecast.daily.slice(1, 8),
+              loading: false,
+              error: null,
+            };
+          }),
+          catchError(() =>
+            of<ApiState<DailyForecast[]>>({
+              data: null,
+              loading: false,
+              error:
+                'Could not load the seven-day forecast. Check your connection and try again.',
+            }),
+          ),
+          startWith<ApiState<DailyForecast[]>>({
+            data: null,
+            loading: true,
+            error: null,
+          }),
+        );
+      }),
+    ),
+    {
+      initialValue: {
+        data: null,
+        loading: true,
+        error: null,
+      } as ApiState<DailyForecast[]>,
+    },
+  );
+
+  protected conditions(code: number): string {
+    if (code === 0) return 'Clear';
+    if (code <= 2) return 'Partly cloudy';
+    if (code === 3) return 'Overcast';
+    if (code < 50) return 'Fog';
+    if (code >= 95) return 'Thunderstorms';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'Snow';
+    if (code <= 57) return 'Drizzle';
+    return 'Rain';
+  }
+
+  protected toFahrenheit(celsius: number): number {
+    return (celsius * 9) / 5 + 32;
+  }
+
+  private parseForecastDate(date: string): Date{
+    const [year, month, day] = date.split('-').map(Number);
+    return new Date(year, month - 1, day, 12);
+  }
+
+  protected dayLabel(date: string, index: number): string {
+    if (index === 0) {return 'Tomorrow'};
+    return this.parseForecastDate(date).toLocaleDateString(undefined, {
+      weekday: 'long',
+    });
+  }
+
+  // Formats the calendar date displayed underneath each day.
+  protected formatDate(date: string): string {
+    return this.parseForecastDate(date).toLocaleDateString(undefined, {
+      month: 'short',
+      day: 'numeric',
+    });
   }
 }
+
