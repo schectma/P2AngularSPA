@@ -47,6 +47,8 @@ export class Forecast {
     'Could not load the forecast. Try again later.',
   );
 
+  protected readonly today = computed(() => this.forecastState().data?.daily[0]);
+
   protected readonly describeWeather = describeWeather;
 
   /** Requests data for the routed city again whenever the city changes. */

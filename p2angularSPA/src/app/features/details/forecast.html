@@ -14,25 +14,19 @@
     <section class="panel current" aria-labelledby="current-title">
       <h2 id="current-title">Current conditions</h2>
       <div class="current-reading">
-        <strong class="temperature">{{ current.temperature | number: '1.0-0' }} °F</strong>
-        <span class="condition"
-          ><app-weather-icon [name]="condition.icon" />{{ condition.label }}</span
-        >
+        <app-weather-icon class="condition-icon" [name]="condition.icon" />
+        <div class="current-details">
+          <strong class="temperature">{{ current.temperature | number: '1.0-0' }} °F</strong>
+          <span class="condition">{{ condition.label }}</span>
+        </div>
       </div>
-      <dl class="stats">
-        <div>
-          <dt>Feels like</dt>
-          <dd>{{ current.apparentTemperature | number: '1.0-0' }} °F</dd>
-        </div>
-        <div>
-          <dt>Humidity</dt>
-          <dd>{{ current.humidity }}%</dd>
-        </div>
-        <div>
-          <dt>Precipitation</dt>
-          <dd>{{ current.precipitation }} mm</dd>
-        </div>
-      </dl>
+      @if (today(); as today) {
+        <p class="high-low">
+          <span>High: {{ today.maxTemperature | number: '1.0-0' }} °F</span>
+          <span>Low: {{ today.minTemperature | number: '1.0-0' }} °F</span>
+          <span>Feels like: {{ current.apparentTemperature | number: '1.0-0' }} °F</span>
+        </p>
+      }
     </section>
   }
 
