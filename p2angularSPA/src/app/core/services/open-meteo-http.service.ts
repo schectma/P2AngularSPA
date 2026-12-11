@@ -64,7 +64,8 @@ export class OpenMeteoHttpService extends OpenMeteoService {
       .set(
         'current',
         'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code',
-      );
+      )
+      .set('temperature_unit', 'fahrenheit');
 
     return this.api
       .get<OpenMeteoCurrentResponse>('https://api.open-meteo.com/v1/forecast', params)
@@ -100,6 +101,9 @@ export class OpenMeteoHttpService extends OpenMeteoService {
         'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max',
       )
       .set('forecast_days', 7)
+      // Hourly data then starts at the current hour in the location's own timezone.
+      .set('forecast_hours', 24)
+      .set('temperature_unit', 'fahrenheit')
       .set('timezone', 'auto');
 
     return this.api

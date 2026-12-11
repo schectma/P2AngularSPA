@@ -39,7 +39,8 @@ describe('OpenMeteoHttpService', () => {
         req.params.get('latitude') === '47.6' &&
         req.params.get('longitude') === '-122.3' &&
         req.params.get('current') ===
-          'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code',
+          'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code' &&
+        req.params.get('temperature_unit') === 'fahrenheit',
     );
 
     request.flush({
@@ -86,7 +87,7 @@ describe('OpenMeteoHttpService', () => {
     expect(receivedError).toMatchObject({ kind: 'server', status: 503 });
   });
 
-  it('requests and maps hourly and seven-day forecast conditions', async () => {
+  it('requests and maps the next 24 hours and seven-day forecast conditions', async () => {
     const forecast = firstValueFrom(service.getForecast(47.6, -122.3));
     const request = httpTestingController.expectOne(
       (req) =>
@@ -98,6 +99,8 @@ describe('OpenMeteoHttpService', () => {
         req.params.get('daily') ===
           'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max' &&
         req.params.get('forecast_days') === '7' &&
+        req.params.get('forecast_hours') === '24' &&
+        req.params.get('temperature_unit') === 'fahrenheit' &&
         req.params.get('timezone') === 'auto',
     );
 

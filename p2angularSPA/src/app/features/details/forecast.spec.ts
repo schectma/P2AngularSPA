@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { MOCK_CURRENT_CONDITIONS } from '../../core/mocks/current.mock';
+import { MOCK_FORECAST_CONDITIONS } from '../../core/mocks/forecast.mock';
 import { MOCK_LOCATIONS } from '../../core/mocks/location.mock';
 import { OpenMeteoService } from '../../core/services/open-meteo.service';
 import { SavedCitiesService } from '../../core/services/saved-cities.service';
@@ -13,16 +14,18 @@ import { Forecast } from './forecast';
 describe('Forecast', () => {
   const city = MOCK_LOCATIONS[0];
   const current = vi.fn();
+  const forecast = vi.fn();
 
   beforeEach(() => {
     current.mockReset().mockReturnValue(of(MOCK_CURRENT_CONDITIONS[0]));
+    forecast.mockReset().mockReturnValue(of(MOCK_FORECAST_CONDITIONS[0]));
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'forecast/:id', component: Forecast }]),
         { provide: SavedCitiesService, useValue: { cities: signal([city]) } },
         {
           provide: OpenMeteoService,
-          useValue: { getCurrentConditions: current },
+          useValue: { getCurrentConditions: current, getForecast: forecast },
         },
       ],
     });
@@ -42,11 +45,11 @@ describe('Forecast', () => {
     expect(current).toHaveBeenCalledWith(city.latitude, city.longitude);
     expect(page.textContent).toContain(city.name);
     expect(page.textContent).toContain('Current conditions');
-    expect(page.querySelector('.temperature')?.textContent).toContain('18 °C');
+    expect(page.querySelector('.temperature')?.textContent).toContain('18 °F');
     expect(page.textContent).toContain('Overcast');
 
     const stats = page.querySelector('.stats')?.textContent ?? '';
-    expect(stats).toContain('18 °C');
+    expect(stats).toContain('18 °F');
     expect(stats).toContain('72%');
     expect(stats).toContain('0 mm');
   });
@@ -69,9 +72,25 @@ describe('Forecast', () => {
     );
   });
 
+  it('requests the forecast once for the routed city', async () => {
+    await openCity(city.id);
+    expect(forecast).toHaveBeenCalledOnce();
+    expect(forecast).toHaveBeenCalledWith(city.latitude, city.longitude);
+  });
+
+  it('shows a forecast error without hiding current conditions', async () => {
+    forecast.mockReturnValue(throwError(() => new Error('Unavailable')));
+    const page = await openCity(city.id);
+    expect(page.querySelector('[role=alert]')?.textContent).toContain(
+      'Could not load the forecast',
+    );
+    expect(page.querySelector('.temperature')).not.toBeNull();
+  });
+
   it('asks the user to choose a saved city when the route ID is unknown', async () => {
     const page = await openCity(-1);
     expect(page.textContent).toContain('Choose a saved city');
     expect(current).not.toHaveBeenCalled();
+    expect(forecast).not.toHaveBeenCalled();
   });
 });
