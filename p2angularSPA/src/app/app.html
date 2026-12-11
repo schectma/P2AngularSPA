@@ -1,27 +1,40 @@
-<header class="site-header">
-  <div class="layout-container header-content">
-    <span class="brand">
-      <span class="weather-mark" aria-hidden="true"></span>
-      City Weather
-    </span>
-   <nav aria-label="Main navigation">
-  @if (auth.currentUser(); as user) {
-    <button type="button" (click)="logOut()">Log out ({{ user.username }})</button>
-  } @else {
-    <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Log in</a>
-  }
-  <a routerLink="/search" routerLinkActive="active" ariaCurrentWhenActive="page">Search</a>
-  <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page">Dashboard</a>
-</nav>
+<header class="topbar">
+  <div class="shell header">
+    <a class="brand" routerLink="/dashboard"
+      ><span class="logo" aria-hidden="true"></span>City <span>Weather</span></a
+    >
+    <nav aria-label="Main navigation">
+      @if (auth.currentUser(); as user) {
+        <button class="account" type="button" (click)="logOut()">
+          Log out ({{ user.username }})
+        </button>
+      } @else {
+        <a
+          class="account"
+          routerLink="/login"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >Log in</a
+        >
+      }
+      <a class="search" routerLink="/search" routerLinkActive="active" ariaCurrentWhenActive="page"
+        >Search</a
+      >
+      <a
+        class="dashboard"
+        [class.section-active]="forecastActive()"
+        routerLink="/dashboard"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >Dashboard</a
+      >
+    </nav>
   </div>
 </header>
-
-<main class="layout-container page-content">
-  <router-outlet />
-</main>
-
-<footer class="site-footer">
-  <div class="layout-container">
-    Weather data by <a href="https://open-meteo.com/">Open-Meteo</a>
+<main class="shell"><router-outlet /></main>
+<footer>
+  <div class="shell footer">
+    <span>CityWeather</span>
+    <div>Weather data by <a href="https://open-meteo.com/">Open-Meteo</a></div>
   </div>
 </footer>

@@ -1,19 +1,28 @@
-<h1>Find a city</h1>
+<div class="page-head compact">
+  <div>
+    <div class="eyebrow">CITY SEARCH</div>
+    <h1>Find a city</h1>
+    <p>Search for a place to see its local forecast.</p>
+  </div>
+</div>
 
-<form novalidate (submit)="$event.preventDefault(); searchService.search()">
+<form class="search-form" novalidate (submit)="$event.preventDefault(); searchService.search()">
   <label for="city-name">City name</label>
-  <div class="controls">
+  <div class="search-row">
     <input
       id="city-name"
       #cityName
       type="search"
+      placeholder="e.g. Boston or Paris"
       required
       minlength="2"
       [attr.aria-invalid]="searchService.validationMessage() ? 'true' : null"
       [attr.aria-describedby]="searchService.validationMessage() ? 'city-name-error' : null"
       (input)="searchService.setQuery(cityName.value)"
     />
-    <button type="submit" [disabled]="searchService.state().status === 'loading'">Search</button>
+    <button class="primary" type="submit" [disabled]="searchService.state().status === 'loading'">
+      Search
+    </button>
   </div>
   @if (searchService.validationMessage(); as message) {
     <p id="city-name-error" class="field-error" role="alert">{{ message }}</p>
@@ -21,32 +30,35 @@
 </form>
 
 @if (searchService.state().status === 'loaded' && searchService.countries().length) {
-  <div class="controls filters">
-    <label>
-      Country
-      <select
-        #countrySelect
-        [value]="searchService.country()"
-        (change)="searchService.setCountry(countrySelect.value)"
-      >
-        <option value="">All countries</option>
-        @for (name of searchService.countries(); track name) {
-          <option [value]="name">{{ name }}</option>
-        }
-      </select>
-    </label>
-    <label>
-      Sort by
-      <select
-        #sortSelect
-        [value]="searchService.sort()"
-        (change)="searchService.setSort(sortSelect.value)"
-      >
-        <option value="relevance">Relevance</option>
-        <option value="name">Name</option>
-        <option value="population">Population</option>
-      </select>
-    </label>
+  <div class="section-head">
+    <h2>Search results</h2>
+    <div class="filter-row">
+      <label class="select-label">
+        Country
+        <select
+          #countrySelect
+          [value]="searchService.country()"
+          (change)="searchService.setCountry(countrySelect.value)"
+        >
+          <option value="">All countries</option>
+          @for (name of searchService.countries(); track name) {
+            <option [value]="name">{{ name }}</option>
+          }
+        </select>
+      </label>
+      <label class="select-label">
+        Sort by
+        <select
+          #sortSelect
+          [value]="searchService.sort()"
+          (change)="searchService.setSort(sortSelect.value)"
+        >
+          <option value="relevance">Relevance</option>
+          <option value="name">Name</option>
+          <option value="population">Population</option>
+        </select>
+      </label>
+    </div>
   </div>
 }
 
