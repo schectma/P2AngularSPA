@@ -165,6 +165,8 @@ export class Forecast {
   protected toFahrenheit(celsius: number): number {
     return (celsius * 9) / 5 + 32;
   }
+  //For the next seven days forecast
+  protected readonly days = computed(() => this.weather?.getNextSevenDays(this.forecastState().data) ?? []);
 
   private parseForecastDate(date: string): Date{
     const [year, month, day] = date.split('-').map(Number);

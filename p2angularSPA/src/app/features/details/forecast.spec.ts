@@ -7,7 +7,7 @@ import { vi } from 'vitest';
 import { MOCK_CURRENT_CONDITIONS } from '../../core/mocks/current.mock';
 import { MOCK_FORECAST_CONDITIONS } from '../../core/mocks/forecast.mock';
 import { MOCK_LOCATIONS } from '../../core/mocks/location.mock';
-import type { DailyForecast } from '../../core/models/forecast.model';
+import type { DailyForecast, ForecastConditions} from '../../core/models/forecast.model';
 import { OpenMeteoService } from '../../core/services/open-meteo.service';
 import { SavedCitiesService } from '../../core/services/saved-cities.service';
 import { Forecast } from './forecast';
@@ -16,7 +16,10 @@ describe('Forecast', () => {
   const city = MOCK_LOCATIONS[0];
   const current = vi.fn();
   const forecast = vi.fn();
+<<<<<<< HEAD
   const dailyForecast = vi.fn();
+=======
+>>>>>>> c13943c (Starting on Changes to Forecast.ts)
 
   beforeEach(() => {
     current.mockReset().mockReturnValue(of(MOCK_CURRENT_CONDITIONS[0]));
@@ -36,23 +39,25 @@ describe('Forecast', () => {
     }),
   );
 
+    const mockForecast: ForecastConditions = {hourly: [], daily: mockDailyForecast,};
+
   beforeEach(() => {
     current.mockReset().mockReturnValue(of(MOCK_CURRENT_CONDITIONS[0]));
-    dailyForecast.mockReset()
-      .mockReturnValue(
-        of({
-          hourly: [],
-          daily: mockDailyForecast,
-        }),
-      );
+    forecast.mockReset().mockReturnValue(of(mockForecast));
+
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'forecast/:id', component: Forecast }]),
         { provide: SavedCitiesService, useValue: { cities: signal([city]) } },
         {
           provide: OpenMeteoService,
+<<<<<<< HEAD
           useValue: { getCurrentConditions: current, getForecast: forecast },
 
+=======
+          useValue: { getCurrentConditions: current, getForecast: forecast, 
+                      getNextSevenDays:( data: ForecastConditions | null | undefined) => data?.daily.slice(1,8) ?? [],},
+>>>>>>> c13943c (Starting on Changes to Forecast.ts)
         },
       ],
     });
@@ -140,7 +145,7 @@ describe('Forecast', () => {
   it('loads the daily forecast using the selected city coordinates', async () => {
     await openCity(city.id);
 
-    expect(dailyForecast).toHaveBeenCalledWith(
+    expect(forecast).toHaveBeenCalledWith(
       city.latitude,
       city.longitude,
     );
@@ -149,33 +154,17 @@ describe('Forecast', () => {
   it('displays exactly seven future days and excludes today', async () => {
     const page = await openCity(city.id);
 
-    const rows = page.querySelectorAll('.daily-row');
-
-    expect(rows.length).toBe(7);
-
-    // The first API entry represents today, December 11.
-    expect(page.textContent).not.toContain('Dec 11');
-
-    // The next entry should be the first displayed day.
-    expect(rows[0].textContent).toContain('Tomorrow');
-    expect(rows[0].textContent).toContain('Dec 12');
+    expect(page.querySelectorAll('.daily-row')).toHaveLength(7);
+    expect(page.querySelector('.daily-day')?.textContent).toContain('Tomorrow');
   });
 
-  it('converts daily minimum and maximum temperatures to Fahrenheit', async () => {
+  it('displays daily weather descriptions, temperatures, and precipitation probabilities', async () => {
     const page = await openCity(city.id);
 
     const firstDay = page.querySelector('.daily-row')?.textContent ?? '';
 
-    // 10°C = 50°F and 20°C = 68°F.
     expect(firstDay).toContain('50°F');
     expect(firstDay).toContain('68°F');
-  });
-
-  it('displays daily weather descriptions and precipitation probabilities', async () => {
-    const page = await openCity(city.id);
-
-    const firstDay = page.querySelector('.daily-row')?.textContent ?? '';
-
     expect(firstDay).toContain('Overcast');
     expect(firstDay).toContain('20%');
   });

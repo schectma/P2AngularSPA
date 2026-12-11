@@ -79,15 +79,13 @@
       <p>Next seven days · Fahrenheit (°F)</p>
     </div>
 
-    <app-api-status
-      [state]="dailyForecastState()"
-      emptyMessage="No seven-day forecast is currently available."
-    />
+    <app-api-status [state]="forecastState()"/>
 
     @if (dailyForecastState().data; as days) {
       @if (days.length > 0) {
         <div class="daily-list" role="list">
           @for (day of days; track day.date; let index = $index) {
+            @let condition = describeWeather(day.weatherCode, true);
             <article class="daily-row" role="listitem">
               <!-- Day and date -->
               <div class="daily-date-block">
@@ -100,8 +98,9 @@
               </div>
 
               <div class="daily-condition">
+                <app-weather-icon [name]="condition.icon" />
                 <span class="condition-description">
-                  {{ conditions(day.weatherCode) }}
+                  {{ condition.label }}
                 </span>
               </div>
 
@@ -113,12 +112,12 @@
               <div class="daily-temperatures">
                 <span class="temperature-low">
                   <span class="temperature-label">Low</span>
-                  {{ toFahrenheit(day.minTemperature) | number: '1.0-0' }}°F
+                  {{ day.minTemperature | number: '1.0-0' }}°F
                 </span>
 
                 <span class="temperature-high">
                   <span class="temperature-label">High</span>
-                  {{ toFahrenheit(day.maxTemperature) | number: '1.0-0' }}°F
+                  {{ day.maxTemperature | number: '1.0-0' }}°F
                 </span>
               </div>
             </article>
