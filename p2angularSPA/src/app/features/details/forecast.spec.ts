@@ -84,6 +84,14 @@ describe('Forecast', () => {
     expect(forecast).toHaveBeenCalledWith(city.latitude, city.longitude);
   });
 
+  it('renders the hourly strip from the forecast', async () => {
+    const page = await openCity(city.id);
+    const hours = page.querySelectorAll('app-hourly-strip li');
+    expect(page.textContent).toContain('Next 24 hours');
+    expect(hours.length).toBe(MOCK_FORECAST_CONDITIONS[0].hourly.length);
+    expect(hours[0].textContent).toContain('Now');
+  });
+
   it('shows a forecast error without hiding current conditions', async () => {
     forecast.mockReturnValue(throwError(() => new Error('Unavailable')));
     const page = await openCity(city.id);

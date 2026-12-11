@@ -63,8 +63,15 @@
     }
   }
 
-  <!-- The hourly strip (#118) and current conditions (#117) render from forecastState().data below. -->
+  <!-- The daily forecast (#117) renders from forecastState().data below. -->
   <app-api-status [state]="forecastState()" />
+
+  @if (forecastState().data; as forecast) {
+    <section class="panel hourly" aria-labelledby="hourly-title">
+      <h2 id="hourly-title">Next 24 hours</h2>
+      <app-hourly-strip [hours]="forecast.hourly" />
+    </section>
+  }
 } @else {
   <p>Choose a saved city from the Dashboard to view its forecast.</p>
 }

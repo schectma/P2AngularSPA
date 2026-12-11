@@ -76,7 +76,13 @@ section + section {
   text-transform: uppercase;
 }
 
-.current-reading {
+.hourly {
+  margin-top: 1.5rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+}
+
+.current-reading,
+.stats {
   display: flex;
   align-items: center;
   justify-content: center;

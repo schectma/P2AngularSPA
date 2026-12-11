@@ -14,10 +14,11 @@ import { SavedCitiesService } from '../../core/services/saved-cities.service';
 import { ApiStatus } from '../../shared/components/api-status/api-status';
 import { WeatherIcon } from '../../shared/components/weather-icon/weather-icon';
 import { describeWeather } from '../../shared/utils/weather-code';
+import { HourlyStrip } from './hourly-strip/hourly-strip';
 
 @Component({
   selector: 'app-forecast',
-  imports: [ApiStatus, DecimalPipe, RouterLink, WeatherIcon],
+  imports: [ApiStatus, DecimalPipe, HourlyStrip, RouterLink, WeatherIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './forecast.html',
   styleUrl: './forecast.css',
