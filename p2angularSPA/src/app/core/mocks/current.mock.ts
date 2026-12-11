@@ -8,6 +8,7 @@ export const MOCK_CURRENT_CONDITIONS = [
     humidity: 72,
     weatherCode: 3,
     precipitation: 0,
+    windSpeed: 6.2,
     isDay: true,
   },
   {
@@ -16,6 +17,7 @@ export const MOCK_CURRENT_CONDITIONS = [
     humidity: 81,
     weatherCode: 61,
     precipitation: 1.4,
+    windSpeed: 12.4,
     isDay: false,
   },
 ] satisfies CurrentConditions[];

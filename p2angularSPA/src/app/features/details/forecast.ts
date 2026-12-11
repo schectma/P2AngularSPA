@@ -51,6 +51,15 @@ export class Forecast {
 
   protected readonly describeWeather = describeWeather;
 
+  protected formatTime(time: string): string {
+    const [hourText, minute] = time.slice(-5).split(':');
+    const hour = Number(hourText);
+    const period = hour >= 12 ? 'PM' : 'AM';
+    const hour12 = hour % 12 || 12;
+
+    return `${hour12}:${minute} ${period}`;
+  }
+
   /** Requests data for the routed city again whenever the city changes. */
   private loadForCity<T>(
     request: (service: OpenMeteoService, city: GeoLocation) => Observable<T | undefined>,

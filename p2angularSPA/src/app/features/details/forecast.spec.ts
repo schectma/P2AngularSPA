@@ -51,6 +51,13 @@ describe('Forecast', () => {
     expect(page.querySelector('.high-low')?.textContent).toContain('High: 11 °F');
     expect(page.querySelector('.high-low')?.textContent).toContain('Low: 5 °F');
     expect(page.querySelector('.high-low')?.textContent).toContain('Feels like: 18 °F');
+    const aspects = page.querySelector('.aspect-grid')?.textContent ?? '';
+    expect(aspects).toContain('Humidity72%');
+    expect(aspects).toContain('Wind6 mph');
+    expect(aspects).toContain('UV index1.2');
+    expect(aspects).toContain('Precipitation10% chance0 in');
+    expect(aspects).toContain('Sunrise7:42 AM');
+    expect(aspects).toContain('Sunset4:18 PM');
   });
 
   it('shows a message when current conditions are unavailable', async () => {
@@ -85,6 +92,7 @@ describe('Forecast', () => {
     );
     expect(page.querySelector('.temperature')).not.toBeNull();
     expect(page.querySelector('.high-low')).toBeNull();
+    expect(page.querySelector('.aspect-grid')).toBeNull();
   });
 
   it('asks the user to choose a saved city when the route ID is unknown', async () => {

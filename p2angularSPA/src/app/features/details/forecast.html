@@ -28,9 +28,42 @@
         </p>
       }
     </section>
+    @if (today(); as today) {
+      <section class="aspects" aria-label="Weather aspects">
+        <dl class="aspect-grid">
+          <div class="aspect">
+            <dt>Humidity</dt>
+            <dd>{{ current.humidity }}%</dd>
+          </div>
+          <div class="aspect">
+            <dt>Wind</dt>
+            <dd>{{ current.windSpeed | number: '1.0-0' }} mph</dd>
+          </div>
+          <div class="aspect">
+            <dt>UV index</dt>
+            <dd>{{ today.uvIndex | number: '1.0-1' }}</dd>
+          </div>
+          <div class="aspect">
+            <dt>Precipitation</dt>
+            <dd>
+              <span>{{ today.precipitationProbability }}% chance</span>
+              <span>{{ current.precipitation | number: '1.0-2' }} in</span>
+            </dd>
+          </div>
+          <div class="aspect">
+            <dt>Sunrise</dt>
+            <dd>{{ formatTime(today.sunrise) }}</dd>
+          </div>
+          <div class="aspect">
+            <dt>Sunset</dt>
+            <dd>{{ formatTime(today.sunset) }}</dd>
+          </div>
+        </dl>
+      </section>
+    }
   }
 
-  <!-- The hourly strip (#118) and daily forecast (#117) render from forecastState().data below. -->
+  <!-- The hourly strip (#118) and current conditions (#117) render from forecastState().data below. -->
   <app-api-status [state]="forecastState()" />
 } @else {
   <p>Choose a saved city from the Dashboard to view its forecast.</p>
