@@ -79,8 +79,6 @@
       <p>Next seven days · Fahrenheit (°F)</p>
     </div>
 
-    <app-api-status [state]="forecastState()"/>
-
     @if (dailyForecastState().data; as days) {
       @if (days.length > 0) {
         <div class="daily-list" role="list">
@@ -123,6 +121,8 @@
             </article>
           }
         </div>
+      } @else {
+        <p>No seven-day forecast is currently available.</p>
       }
     }
   </section> 

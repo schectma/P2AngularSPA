@@ -89,68 +89,15 @@ export class Forecast {
       ),
       { initialValue: { data: null, loading: true, error: null } as ApiState<T> },
     )};
-  protected readonly dailyForecastState = toSignal(
-    toObservable(this.city).pipe(
-      switchMap((city) => {
-        const service = this.weather;
+  protected readonly dailyForecastState = computed<ApiState<DailyForecast[]>>(() => {
+    const forecast = this.forecastState();
 
-        if (!city) {
-          return of<ApiState<DailyForecast[]>>({
-            data: null,
-            loading: false,
-            error: null,
-          });
-        }
-
-        if (!service) {
-          return of<ApiState<DailyForecast[]>>({
-            data: null,
-            loading: false,
-            error: 'The forecast service is unavailable.',
-          });
-        }
-
-        return service.getForecast(city.latitude, city.longitude).pipe(
-          map((forecast): ApiState<DailyForecast[]> => {
-            if (!forecast) {
-              return {
-                data: null,
-                loading: false,
-                error: 'The seven-day forecast is unavailable.',
-              };
-            }
-
-            // Exclude today and keep the next seven days.
-            return {
-              data: forecast.daily.slice(1, 8),
-              loading: false,
-              error: null,
-            };
-          }),
-          catchError(() =>
-            of<ApiState<DailyForecast[]>>({
-              data: null,
-              loading: false,
-              error:
-                'Could not load the seven-day forecast. Check your connection and try again.',
-            }),
-          ),
-          startWith<ApiState<DailyForecast[]>>({
-            data: null,
-            loading: true,
-            error: null,
-          }),
-        );
-      }),
-    ),
-    {
-      initialValue: {
-        data: null,
-        loading: true,
-        error: null,
-      } as ApiState<DailyForecast[]>,
-    },
-  );
+    return {
+      data: forecast.data ? (this.weather?.getNextSevenDays(forecast.data) ?? []) : null,
+      loading: forecast.loading,
+      error: forecast.error,
+    };
+  });
 
   protected conditions(code: number): string {
     if (code === 0) return 'Clear';
@@ -166,9 +113,6 @@ export class Forecast {
   protected toFahrenheit(celsius: number): number {
     return (celsius * 9) / 5 + 32;
   }
-  //For the next seven days forecast
-  protected readonly days = computed(() => this.weather?.getNextSevenDays(this.forecastState().data) ?? []);
-
   private parseForecastDate(date: string): Date{
     const [year, month, day] = date.split('-').map(Number);
     return new Date(year, month - 1, day, 12);
