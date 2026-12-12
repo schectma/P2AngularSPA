@@ -71,7 +71,61 @@
       <h2 id="hourly-title">Next 24 hours</h2>
       <app-hourly-strip [hours]="forecast.hourly" />
     </section>
-  }
+   }
+
+  <section class="panel daily-forecast" aria-labelledby="daily-forecast-title">
+    <div class="daily-header">
+      <h2 id="daily-forecast-title">7-Day Forecast</h2>
+      <p>Next seven days · Fahrenheit (°F)</p>
+    </div>
+
+    @if (dailyForecastState().data; as days) {
+      @if (days.length > 0) {
+        <div class="daily-list" role="list">
+          @for (day of days; track day.date; let index = $index) {
+            @let condition = describeWeather(day.weatherCode, true);
+            <article class="daily-row" role="listitem">
+              <!-- Day and date -->
+              <div class="daily-date-block">
+                <strong class="daily-day">
+                  {{ dayLabel(day.date, index) }}
+                </strong>
+                <span class="daily-date">
+                  {{ formatDate(day.date) }}
+                </span>
+              </div>
+
+              <div class="daily-condition">
+                <app-weather-icon [name]="condition.icon" />
+                <span class="condition-description">
+                  {{ condition.label }}
+                </span>
+              </div>
+
+              <div class="daily-precipitation">
+                <span class="precipitation-label">Precipitation</span>
+                <strong>{{ day.precipitationProbability }}%</strong>
+              </div>
+
+              <div class="daily-temperatures">
+                <span class="temperature-low">
+                  <span class="temperature-label">Low</span>
+                  {{ day.minTemperature | number: '1.0-0' }}°F
+                </span>
+
+                <span class="temperature-high">
+                  <span class="temperature-label">High</span>
+                  {{ day.maxTemperature | number: '1.0-0' }}°F
+                </span>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <p>No seven-day forecast is currently available.</p>
+      }
+    }
+  </section> 
 } @else {
   <p>Choose a saved city from the Dashboard to view its forecast.</p>
 }

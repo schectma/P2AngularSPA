@@ -102,11 +102,11 @@ describe('OpenMeteoHttpService', () => {
           'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m,is_day' &&
         req.params.get('daily') ===
           'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max' &&
-        req.params.get('forecast_days') === '7' &&
         req.params.get('forecast_hours') === '24' &&
         req.params.get('temperature_unit') === 'fahrenheit' &&
         req.params.get('wind_speed_unit') === 'mph' &&
         req.params.get('precipitation_unit') === 'inch' &&
+        req.params.get('forecast_days') === '8' &&
         req.params.get('timezone') === 'auto',
     );
 

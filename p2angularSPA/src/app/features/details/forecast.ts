@@ -15,6 +15,8 @@ import { ApiStatus } from '../../shared/components/api-status/api-status';
 import { WeatherIcon } from '../../shared/components/weather-icon/weather-icon';
 import { describeWeather } from '../../shared/utils/weather-code';
 import { HourlyStrip } from './hourly-strip/hourly-strip';
+import type { DailyForecast } from '../../core/models/forecast.model';
+
 
 @Component({
   selector: 'app-forecast',
@@ -86,6 +88,49 @@ export class Forecast {
         }),
       ),
       { initialValue: { data: null, loading: true, error: null } as ApiState<T> },
-    );
+    )};
+  protected readonly dailyForecastState = computed<ApiState<DailyForecast[]>>(() => {
+    const forecast = this.forecastState();
+
+    return {
+      data: forecast.data ? (this.weather?.getNextSevenDays(forecast.data) ?? []) : null,
+      loading: forecast.loading,
+      error: forecast.error,
+    };
+  });
+
+  protected conditions(code: number): string {
+    if (code === 0) return 'Clear';
+    if (code <= 2) return 'Partly cloudy';
+    if (code === 3) return 'Overcast';
+    if (code < 50) return 'Fog';
+    if (code >= 95) return 'Thunderstorms';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'Snow';
+    if (code <= 57) return 'Drizzle';
+    return 'Rain';
+  }
+
+  protected toFahrenheit(celsius: number): number {
+    return (celsius * 9) / 5 + 32;
+  }
+  private parseForecastDate(date: string): Date{
+    const [year, month, day] = date.split('-').map(Number);
+    return new Date(year, month - 1, day, 12);
+  }
+
+  protected dayLabel(date: string, index: number): string {
+    if (index === 0) {return 'Tomorrow'};
+    return this.parseForecastDate(date).toLocaleDateString(undefined, {
+      weekday: 'long',
+    });
+  }
+
+  // Formats the calendar date displayed underneath each day.
+  protected formatDate(date: string): string {
+    return this.parseForecastDate(date).toLocaleDateString(undefined, {
+      month: 'short',
+      day: 'numeric',
+    });
   }
 }
+
