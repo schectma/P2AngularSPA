@@ -16,10 +16,7 @@ describe('Forecast', () => {
   const city = MOCK_LOCATIONS[0];
   const current = vi.fn();
   const forecast = vi.fn();
-<<<<<<< HEAD
   const dailyForecast = vi.fn();
-=======
->>>>>>> c13943c (Starting on Changes to Forecast.ts)
 
   beforeEach(() => {
     current.mockReset().mockReturnValue(of(MOCK_CURRENT_CONDITIONS[0]));
@@ -51,13 +48,8 @@ describe('Forecast', () => {
         { provide: SavedCitiesService, useValue: { cities: signal([city]) } },
         {
           provide: OpenMeteoService,
-<<<<<<< HEAD
-          useValue: { getCurrentConditions: current, getForecast: forecast },
-
-=======
           useValue: { getCurrentConditions: current, getForecast: forecast, 
                       getNextSevenDays:( data: ForecastConditions | null | undefined) => data?.daily.slice(1,8) ?? [],},
->>>>>>> c13943c (Starting on Changes to Forecast.ts)
         },
       ],
     });
@@ -170,7 +162,7 @@ describe('Forecast', () => {
   });
 
   it('shows a message when the daily forecast is unavailable', async () => {
-    dailyForecast.mockReturnValue(of(undefined));
+    forecast.mockReturnValue(of(undefined));
 
     const page = await openCity(city.id);
 
@@ -180,7 +172,7 @@ describe('Forecast', () => {
   });
 
   it('shows an empty message when no daily forecast entries are returned', async () => {
-    dailyForecast.mockReturnValue(
+    forecast.mockReturnValue(
       of({
         hourly: [],
         daily: [],
@@ -189,13 +181,14 @@ describe('Forecast', () => {
 
     const page = await openCity(city.id);
 
+    expect(page.querySelectorAll('.daily-row')).toHaveLength(0);
     expect(page.textContent).toContain(
       'No seven-day forecast is currently available.',
     );
   });
 
   it('shows an error when the daily forecast request fails', async () => {
-    dailyForecast.mockReturnValue(
+    forecast.mockReturnValue(
       throwError(() => new Error('Unavailable')),
     );
 

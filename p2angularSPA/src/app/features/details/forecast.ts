@@ -15,7 +15,8 @@ import { ApiStatus } from '../../shared/components/api-status/api-status';
 import { WeatherIcon } from '../../shared/components/weather-icon/weather-icon';
 import { describeWeather } from '../../shared/utils/weather-code';
 import { HourlyStrip } from './hourly-strip/hourly-strip';
-import { DailyForecast } from '../../core/models/forecast.model';
+import type { DailyForecast } from '../../core/models/forecast.model';
+
 
 @Component({
   selector: 'app-forecast',
