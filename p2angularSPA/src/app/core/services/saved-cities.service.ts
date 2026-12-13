@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, linkedSignal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import type { GeoLocation } from '../models/location.model';
 import { AuthService } from '../../features/auth/services/auth.service';
 
@@ -18,6 +18,11 @@ export class SavedCitiesService {
   private readonly saved = linkedSignal(() => readCities(this.storageKey()));
 
   readonly cities = this.saved.asReadonly();
+
+  private readonly writeError = signal('');
+
+  // Empty unless the last change could not be written to storage.
+  readonly storageError = this.writeError.asReadonly();
 
   isSaved(id: number): boolean {
     return this.saved().some((city) => city.id === id);
@@ -39,8 +44,12 @@ export class SavedCitiesService {
     this.saved.set(cities);
     try {
       localStorage.setItem(key, JSON.stringify(cities));
+      this.writeError.set('');
     } catch {
-      // Storage blocked or full: the list still works for this visit but won't survive a refresh.
+      // Storage blocked or full: the list still works for this visit, so tell the user instead of failing.
+      this.writeError.set(
+        'Your saved cities could not be stored in this browser, so changes will be lost when you leave.',
+      );
     }
   }
 }

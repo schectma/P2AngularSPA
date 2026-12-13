@@ -50,6 +50,25 @@ describe('SavedCitiesService', () => {
     expect(JSON.parse(localStorage.getItem(DEMO_KEY)!)).toEqual([PARIS]);
   });
 
+  it('keeps the list and reports an error when storage rejects the write, then clears it once a write works', () => {
+    logIn();
+    const service = TestBed.inject(SavedCitiesService);
+    const setItem = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError');
+    });
+
+    service.add(BOSTON);
+
+    expect(service.cities()).toEqual([BOSTON]);
+    expect(service.storageError()).toContain('could not be stored');
+
+    setItem.mockRestore();
+    service.add(PARIS);
+
+    expect(service.storageError()).toBe('');
+    expect(JSON.parse(localStorage.getItem(DEMO_KEY)!)).toEqual([BOSTON, PARIS]);
+  });
+
   it('loads cities saved in an earlier visit', () => {
     localStorage.setItem(DEMO_KEY, JSON.stringify([BOSTON]));
     logIn();
