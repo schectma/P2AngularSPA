@@ -104,7 +104,6 @@ export class OpenMeteoHttpService extends OpenMeteoService {
         'daily',
         'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max',
       )
-      .set('forecast_days', 7)
       // Hourly data then starts at the current hour in the location's own timezone.
       .set('forecast_hours', 24)
       .set('temperature_unit', 'fahrenheit')
