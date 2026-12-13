@@ -110,10 +110,7 @@ describe('Forecast', () => {
   it('loads the daily forecast using the selected city coordinates', async () => {
     await openCity(city.id);
 
-    expect(mocks.forecast).toHaveBeenCalledWith(
-      city.latitude,
-      city.longitude,
-    );
+    expect(mocks.forecast).toHaveBeenCalledWith(city.latitude, city.longitude);
   });
 
   it('displays exactly seven future days and excludes today', async () => {
@@ -153,15 +150,11 @@ describe('Forecast', () => {
     const page = await openCity(city.id);
 
     expect(page.querySelectorAll('.daily-row')).toHaveLength(0);
-    expect(page.textContent).toContain(
-      'No seven-day forecast is currently available.',
-    );
+    expect(page.textContent).toContain('No seven-day forecast is currently available.');
   });
 
   it('shows an error when the daily forecast request fails', async () => {
-    mocks.forecast.mockReturnValue(
-      throwError(() => new Error('Unavailable')),
-    );
+    mocks.forecast.mockReturnValue(throwError(() => new Error('Unavailable')));
 
     const page = await openCity(city.id);
 
