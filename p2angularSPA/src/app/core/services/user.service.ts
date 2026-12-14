@@ -42,6 +42,9 @@ function isUser(value: unknown): value is User {
     value !== null &&
     typeof user.username === 'string' &&
     typeof user.password === 'string' &&
-    Array.isArray(user.savedLocations)
+    Array.isArray(user.savedLocations) &&
+    user.savedLocations.every(
+      (location) => typeof location === 'object' && location !== null
+    )
   );
 }
