@@ -34,6 +34,29 @@ describe('UserService', () => {
     expect(JSON.parse(localStorage.getItem(USERS_STORAGE_KEY)!)).toHaveLength(2);
   });
 
+   it('saves a new user with saved locations to localStorage', () => {
+    const savedLocations = [MOCK_LOCATIONS[0]];
+    const user = createUserStub({ savedLocations });
+
+    service.save(user);
+    expect(service.find(user.username)).toEqual(user);
+
+    const storedUsers = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY)!);
+
+    expect(storedUsers).toContainEqual(user);
+    expect(service.find('demo')?.savedLocations).toEqual([]);
+  })
+
+  it('creates a user stub with supplied saved locations', () => {
+    const savedLocations = [MOCK_LOCATIONS[0]];
+
+    expect(createUserStub({ savedLocations })).toEqual({
+      username: 'test-user',
+      password: 'test-password',
+      savedLocations: [MOCK_LOCATIONS[0]],
+    });
+  });
+
   it('replaces the stored user when saving the same username, so locations stay with that user', () => {
     const user = createUserStub();
     service.save(user);
