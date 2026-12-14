@@ -4,30 +4,10 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { ApiHttpError } from '../services/api-http.service';
 import { PrecipitationGridService } from '../services/precipitation-grid.service';
+import { MOCK_GRID_POINTS as POINTS } from '../mocks/precipitation-grid.mock';
+import { stubGetGridPointResponse as pointResponse } from '../stubs/precipitation-grid.stub';
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
-
-// Made-up 2 x 2 grid: north row first, west column first.
-const POINTS = [
-  [
-    { latitude: 42.5, longitude: -71.2 },
-    { latitude: 42.5, longitude: -70.9 },
-  ],
-  [
-    { latitude: 42.3, longitude: -71.2 },
-    { latitude: 42.3, longitude: -70.9 },
-  ],
-];
-
-function pointResponse(precipitation: number[], temperature: number[]) {
-  return {
-    hourly: {
-      time: ['2026-12-14T15:00', '2026-12-14T16:00'],
-      precipitation,
-      temperature_2m: temperature,
-    },
-  };
-}
 
 describe('PrecipitationGridService', () => {
   let service: PrecipitationGridService;
