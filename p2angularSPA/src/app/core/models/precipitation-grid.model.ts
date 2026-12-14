@@ -4,15 +4,17 @@ export interface GridPoint {
 }
 
 export interface GridCell extends GridPoint {
-  /** Inches of precipitation in the hour. */
   precipitation: number;
-  /** Degrees Fahrenheit. */
   temperature: number;
 }
 
+export interface PrecipitationLevel {
+  label: 'None' | 'Light' | 'Moderate' | 'Heavy' | 'Very heavy';
+  min: number;
+  color: string;
+}
+
 export interface PrecipitationGrid {
-  /** Local ISO times, one per forecast hour. */
   times: string[];
-  /** Indexed as cells[hour][row][column], matching the rows and columns of the requested points. */
   cells: GridCell[][][];
 }
