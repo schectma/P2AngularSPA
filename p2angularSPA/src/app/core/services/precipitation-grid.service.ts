@@ -13,6 +13,22 @@ interface OpenMeteoGridPointResponse {
   } | null;
 }
 
+function hasUsableHourlyData(response: OpenMeteoGridPointResponse): boolean {
+  const hourly = response.hourly;
+  return Boolean(
+    hourly &&
+    Array.isArray(hourly.time) &&
+    hourly.time.length > 0 &&
+    hourly.time.every((time) => typeof time === 'string') &&
+    Array.isArray(hourly.precipitation) &&
+    hourly.precipitation.length === hourly.time.length &&
+    hourly.precipitation.every((value) => Number.isFinite(value) && value >= 0) &&
+    Array.isArray(hourly.temperature_2m) &&
+    hourly.temperature_2m.length === hourly.time.length &&
+    hourly.temperature_2m.every(Number.isFinite),
+  );
+}
+
 @Injectable({ providedIn: 'root' })
 export class PrecipitationGridService {
   private readonly api = inject(ApiHttpService);
@@ -40,7 +56,10 @@ export class PrecipitationGridService {
           // Open-Meteo returns a bare object instead of a list when only one point is sent.
           const results = Array.isArray(response) ? response : [response];
           // Results carry no point id, so they're matched to points by position.
-          if (results.length !== flat.length || results.some((result) => !result.hourly)) {
+          if (
+            results.length !== flat.length ||
+            results.some((result) => !hasUsableHourlyData(result))
+          ) {
             return undefined;
           }
 
