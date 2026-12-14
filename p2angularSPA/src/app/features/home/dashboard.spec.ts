@@ -4,22 +4,15 @@ import { SavedCitiesService } from '../../core/services/saved-cities.service';
 import { stubLocalStorage } from '../../core/testing/local-storage.stub';
 import { AuthService } from '../auth/services/auth.service';
 import { Dashboard } from './dashboard';
-
-const BOSTON = {
-  id: 1,
-  name: 'Boston',
-  country: 'United States',
-  latitude: 42.36,
-  longitude: -71.06,
-  postcodes: [],
-};
+import { MOCK_DASHBOARD_CITY } from './dashboard.mock';
+import { createDashboardAuthStub } from './dashboard.stub';
 
 describe('Dashboard', () => {
   beforeEach(() => {
     stubLocalStorage();
-    sessionStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    TestBed.inject(AuthService).login({ username: 'demo', password: 'password' }).subscribe();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AuthService, useValue: createDashboardAuthStub() }],
+    });
   });
 
   it('shows an empty state and links to Search before cities are supplied', () => {
@@ -32,7 +25,7 @@ describe('Dashboard', () => {
   });
 
   it('shows a saved city with a details link and no weather yet', () => {
-    TestBed.inject(SavedCitiesService).add(BOSTON);
+    TestBed.inject(SavedCitiesService).add(MOCK_DASHBOARD_CITY);
     const fixture = TestBed.createComponent(Dashboard);
     fixture.detectChanges();
     const card = fixture.nativeElement.querySelector('li') as HTMLLIElement;
@@ -43,7 +36,7 @@ describe('Dashboard', () => {
   });
 
   it('removes a saved city', () => {
-    TestBed.inject(SavedCitiesService).add(BOSTON);
+    TestBed.inject(SavedCitiesService).add(MOCK_DASHBOARD_CITY);
     const fixture = TestBed.createComponent(Dashboard);
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
