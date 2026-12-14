@@ -2,10 +2,7 @@
 
 ## Purpose
 
-This single page application (SPA) allows users to browse, search, and view weather information retrieved
-from an external REST API. The SPA provides a responsive Angular-based
-user interface, supports authentication, and allows users to discover and
-explore weather conditions at nearly any/all locations through search and filtering functionality.
+This single page application (SPA) allows users to browse, search, and view weather information retrieved from an external REST API. The SPA provides a responsive Angular-based user interface, supports authentication, and allows users to discover and explore weather conditions at nearly any/all locations through search and filtering functionality.
 Created to demonstrate competency in TypeScript, Angular, and frontend development thereof.
 
 ---
@@ -83,17 +80,13 @@ FOSS weather API that aggregates and makes accessible data from weather stations
 
 ## Features
 
-- Simulated login: sign in with the demo account `demo` / `password`. The
-  session lasts until the browser tab closes. Dashboard and Forecast require
-  login and redirect to the login page when logged out.
+- Simulated login: sign in with the demo account `demo` / `password`. The session lasts until the browser tab closes. Dashboard and Forecast require login and redirect to the login page when logged out.
 - Search & filter locations: type any city name and choose from global results. Filter by country and sort by relevance, name, or population. 
-- Saved cities: while logged in, save cities from search results and remove
-  them from the Dashboard. Each user's list is kept in `localStorage`.
+- Saved cities: while logged in, save cities from search results and remove them from the Dashboard. Each user's list is kept in `localStorage`.
 - View forecast: see detailed weather conditions (current and future) for saved locations.
 
 ---
 
 ## Known Limitations
 
-- Authentication is simulated in the browser with no backend. The demo
-  credentials ship in the app bundle, so there's no real security (not in scope).
+- Authentication is simulated in the browser with no backend. The demo credentials ship in the app bundle, so there's no real security (not in scope).
