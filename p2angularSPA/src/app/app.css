@@ -66,7 +66,6 @@ nav {
 }
 nav a,
 nav button {
-  grid-row: 1;
   border: 0;
   background: transparent;
   padding: 10px 13px;
@@ -74,6 +73,12 @@ nav button {
   color: var(--muted);
   font-weight: 700;
   white-space: nowrap;
+}
+/* Rows go on these classes, not on `nav a`: Angular's scoping makes `nav a` outrank the mobile overrides below. */
+.dashboard,
+.search,
+.account {
+  grid-row: 1;
 }
 .dashboard {
   grid-column: 2;
