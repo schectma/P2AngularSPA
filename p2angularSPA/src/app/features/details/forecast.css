@@ -41,8 +41,7 @@ h2 {
   font-size: clamp(1.5rem, 4vw, 2rem);
 }
 
-.location p,
-dt {
+.location p {
   color: #52617a;
 }
 
@@ -58,31 +57,266 @@ section + section {
 }
 
 .current {
-  padding: clamp(1rem, 4vw, 1.5rem);
+  display: grid;
+  min-height: 10.5rem;
+  align-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: clamp(1.25rem, 5vw, 2rem);
   border-color: #dce3fb;
   background: #eef1ff;
+  text-align: center;
+}
+
+.current h2 {
+  margin: 0;
+  color: #52617a;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hourly {
+  margin-top: 1.5rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
 }
 
 .current-reading,
 .stats {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 4vw, 1.5rem);
+}
+
+.condition-icon {
+  flex: none;
+  color: #303ba8;
+  font-size: clamp(3.5rem, 10vw, 5rem);
+}
+
+.current-details {
+  display: grid;
+  justify-items: start;
+  gap: 0.125rem;
+}
+
+.condition {
+  display: inline-flex;
+  align-items: center;
+  color: #52617a;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
 .temperature {
-  font-size: clamp(2rem, 7vw, 3.5rem);
-  line-height: 1.1;
+  font-size: clamp(2.75rem, 8vw, 4.5rem);
+  line-height: 1;
   letter-spacing: -0.05em;
 }
 
-.stats {
-  gap: 0.625rem 1.75rem;
-  margin: 1rem 0 0;
+.high-low {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: clamp(0.5rem, 3vw, 1rem);
+  margin: 0;
+  color: #52617a;
+  font-size: clamp(0.75rem, 3.2vw, 0.875rem);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-dd {
+.aspect-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
   margin: 0;
+}
+
+.aspect {
+  display: grid;
+  min-height: 4.5rem;
+  align-content: center;
+  justify-items: center;
+  gap: 0.375rem;
+  padding: 0.75rem;
+  border: 1px solid #d8e4ed;
+  border-radius: 0.625rem;
+  background: #eef1ff;
+  text-align: center;
+}
+
+.aspect dt {
+  color: #52617a;
+  font-size: 0.875rem;
+}
+
+.aspect dd {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  font-size: 0.9375rem;
   font-weight: 700;
+}
+
+@media (max-width: 56rem) {
+  .aspect-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 36rem) {
+  .aspect-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 24rem) {
+  .current-reading {
+    flex-direction: column;
+  }
+
+  .current-details {
+    justify-items: center;
+  }
+}
+.daily-forecast {
+  margin-top: 1.5rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+}
+.daily-header {
+  margin-bottom: 1rem;
+}
+
+.daily-header h2 {
+  margin-bottom: 0.25rem;
+  font-size: 1.375rem;
+  color: #172e47;
+}
+
+.daily-header p {
+  color: #52617a;
+  font-size: 0.875rem;
+}
+
+.daily-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.daily-row {
+  display: grid;
+  grid-template-columns:
+    minmax(6rem, 0.85fr)
+    minmax(10rem, 1.5fr)
+    minmax(6rem, 0.8fr)
+    auto;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-top: 1px solid #e7edf3;
+}
+
+.daily-date-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.daily-day {
+  color: #172e47;
+  font-size: 0.95rem;
+}
+
+.daily-date {
+  color: #718096;
+  font-size: 0.8rem;
+}
+
+.daily-condition {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.condition-description {
+  color: #52617a;
+  font-size: 0.9rem;
+}
+
+.daily-precipitation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.precipitation-label,
+.temperature-label {
+  color: #718096;
+  font-size: 0.75rem;
+}
+
+.daily-precipitation strong {
+  color: #172e47;
+  font-size: 0.9rem;
+}
+
+.daily-temperatures {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  white-space: nowrap;
+}
+
+.temperature-low {
+  color: #718096;
+  font-weight: 500;
+}
+
+.temperature-high {
+  color: #172e47;
+  font-weight: 700;
+}
+
+.temperature-label {
+  display: none;
+}
+
+/* Responsive layout */
+
+@media (max-width: 640px) {
+  .daily-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'date temperatures'
+      'condition precipitation';
+    gap: 0.75rem 1rem;
+  }
+
+  .daily-date-block {
+    grid-area: date;
+  }
+
+  .daily-condition {
+    grid-area: condition;
+  }
+
+  .daily-precipitation {
+    grid-area: precipitation;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .daily-temperatures {
+    grid-area: temperatures;
+    justify-content: flex-end;
+  }
+
+  .temperature-label {
+    display: inline;
+    margin-right: 0.2rem;
+  }
 }

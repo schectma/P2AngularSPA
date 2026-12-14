@@ -1,4 +1,4 @@
-import type { GeoLocation } from "./location.model";
+import type { GeoLocation } from './location.model';
 
 export interface CurrentConditions {
   temperature: number;
@@ -6,10 +6,11 @@ export interface CurrentConditions {
   humidity: number;
   weatherCode: number;
   precipitation: number;
+  windSpeed: number;
   isDay: boolean;
 }
 
 export interface CurrentReport {
-    location: GeoLocation;
-    current: CurrentConditions;
+  location: GeoLocation;
+  current: CurrentConditions;
 }
