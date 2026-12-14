@@ -4,26 +4,22 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of, throwError } from 'rxjs';
 import { OpenMeteoService } from '../../core/services/open-meteo.service';
 import { SavedCitiesService } from '../../core/services/saved-cities.service';
-import {
-  createForecastServiceMock,
-  createSavedCitiesServiceMock,
-  MOCK_FORECAST_CITY,
-  MOCK_FORECAST_PAGE_CONDITIONS,
-} from './forecast.mock';
+import { MOCK_FORECAST_CITY, MOCK_FORECAST_PAGE_CONDITIONS } from './forecast.mock';
+import { createForecastServiceStub, createSavedCitiesServiceStub } from './forecast.stub';
 import { Forecast } from './forecast';
 
 describe('Forecast', () => {
   const city = MOCK_FORECAST_CITY;
-  let mocks: ReturnType<typeof createForecastServiceMock>;
+  let stubs: ReturnType<typeof createForecastServiceStub>;
 
   beforeEach(() => {
-    mocks = createForecastServiceMock();
+    stubs = createForecastServiceStub();
 
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'forecast/:id', component: Forecast }]),
-        { provide: SavedCitiesService, useValue: createSavedCitiesServiceMock() },
-        { provide: OpenMeteoService, useValue: mocks.weather },
+        { provide: SavedCitiesService, useValue: createSavedCitiesServiceStub() },
+        { provide: OpenMeteoService, useValue: stubs.weather },
       ],
     });
   });
@@ -39,7 +35,7 @@ describe('Forecast', () => {
   it('loads a saved city by route ID and renders its current conditions', async () => {
     const page = await openCity(city.id);
 
-    expect(mocks.current).toHaveBeenCalledWith(city.latitude, city.longitude);
+    expect(stubs.current).toHaveBeenCalledWith(city.latitude, city.longitude);
     expect(page.textContent).toContain(city.name);
     expect(page.textContent).toContain('Current conditions');
     expect(page.querySelector('.temperature')?.textContent).toContain('18 °F');
@@ -58,17 +54,17 @@ describe('Forecast', () => {
   });
 
   it('shows a message when current conditions are unavailable', async () => {
-    mocks.current.mockReturnValue(of(undefined));
+    stubs.current.mockReturnValue(of(undefined));
     const page = await openCity(city.id);
 
-    expect(mocks.current).toHaveBeenCalledWith(city.latitude, city.longitude);
+    expect(stubs.current).toHaveBeenCalledWith(city.latitude, city.longitude);
     expect(page.textContent).toContain('Current conditions are unavailable.');
     expect(page.textContent).not.toContain('Could not load current conditions');
     expect(page.querySelector('.temperature')).toBeNull();
   });
 
   it('shows an error when the current request fails', async () => {
-    mocks.current.mockReturnValue(throwError(() => new Error('Unavailable')));
+    stubs.current.mockReturnValue(throwError(() => new Error('Unavailable')));
     const page = await openCity(city.id);
     expect(page.querySelector('[role=alert]')?.textContent).toContain(
       'Could not load current conditions',
@@ -77,8 +73,8 @@ describe('Forecast', () => {
 
   it('requests the forecast once for the routed city', async () => {
     await openCity(city.id);
-    expect(mocks.forecast).toHaveBeenCalledOnce();
-    expect(mocks.forecast).toHaveBeenCalledWith(city.latitude, city.longitude);
+    expect(stubs.forecast).toHaveBeenCalledOnce();
+    expect(stubs.forecast).toHaveBeenCalledWith(city.latitude, city.longitude);
   });
 
   it('renders the hourly strip from the forecast', async () => {
@@ -90,7 +86,7 @@ describe('Forecast', () => {
   });
 
   it('shows a forecast error without hiding current conditions', async () => {
-    mocks.forecast.mockReturnValue(throwError(() => new Error('Unavailable')));
+    stubs.forecast.mockReturnValue(throwError(() => new Error('Unavailable')));
     const page = await openCity(city.id);
     expect(page.querySelector('[role=alert]')?.textContent).toContain(
       'Could not load the forecast',
@@ -103,14 +99,14 @@ describe('Forecast', () => {
   it('asks the user to choose a saved city when the route ID is unknown', async () => {
     const page = await openCity(-1);
     expect(page.textContent).toContain('Choose a saved city');
-    expect(mocks.current).not.toHaveBeenCalled();
-    expect(mocks.forecast).not.toHaveBeenCalled();
+    expect(stubs.current).not.toHaveBeenCalled();
+    expect(stubs.forecast).not.toHaveBeenCalled();
   });
 
   it('loads the daily forecast using the selected city coordinates', async () => {
     await openCity(city.id);
 
-    expect(mocks.forecast).toHaveBeenCalledWith(city.latitude, city.longitude);
+    expect(stubs.forecast).toHaveBeenCalledWith(city.latitude, city.longitude);
   });
 
   it('displays exactly seven future days and excludes today', async () => {
@@ -132,7 +128,7 @@ describe('Forecast', () => {
   });
 
   it('shows a message when the daily forecast is unavailable', async () => {
-    mocks.forecast.mockReturnValue(of(undefined));
+    stubs.forecast.mockReturnValue(of(undefined));
 
     const page = await openCity(city.id);
 
@@ -140,7 +136,7 @@ describe('Forecast', () => {
   });
 
   it('shows an empty message when no daily forecast entries are returned', async () => {
-    mocks.forecast.mockReturnValue(
+    stubs.forecast.mockReturnValue(
       of({
         hourly: [],
         daily: [],
@@ -154,7 +150,7 @@ describe('Forecast', () => {
   });
 
   it('shows an error when the daily forecast request fails', async () => {
-    mocks.forecast.mockReturnValue(throwError(() => new Error('Unavailable')));
+    stubs.forecast.mockReturnValue(throwError(() => new Error('Unavailable')));
 
     const page = await openCity(city.id);
 
