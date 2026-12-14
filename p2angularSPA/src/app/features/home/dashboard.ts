@@ -1,37 +1,7 @@
-import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { GeoLocation } from '../../core/models/location.model';
-import { OpenMeteoService } from '../../core/services/open-meteo.service';
 import { SavedCitiesService } from '../../core/services/saved-cities.service';
-import { describeWeather } from '../../shared/utils/weather-code';
-
-@Component({
-  selector: 'app-city-weather',
-  imports: [DecimalPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (current.isLoading()) {
-      Loading weather…
-    } @else if (current.hasValue()) {
-      @let reading = current.value();
-      <strong class="temperature">{{ reading.temperature | number: '1.0-0' }} °F</strong>
-      · {{ describeWeather(reading.weatherCode, reading.isDay).label }}
-    } @else {
-      Weather unavailable
-    }
-  `,
-})
-export class CityWeather {
-  private readonly weather = inject(OpenMeteoService);
-  readonly location = input.required<GeoLocation>();
-  protected readonly describeWeather = describeWeather;
-  protected readonly current = rxResource({
-    params: () => this.location(),
-    stream: ({ params }) => this.weather.getCurrentConditions(params.latitude, params.longitude),
-  });
-}
+import { CityWeather } from './city-weather';
 
 @Component({
   selector: 'app-dashboard',
