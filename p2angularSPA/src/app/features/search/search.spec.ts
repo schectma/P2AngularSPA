@@ -6,41 +6,10 @@ import { OpenMeteoLocationSearchService } from '../../core/services/open-meteo-l
 import { SavedCitiesService } from '../../core/services/saved-cities.service';
 import { stubLocalStorage } from '../../core/testing/local-storage.stub';
 import { AuthService } from '../auth/services/auth.service';
+import { MOCK_MIXED_SEARCH_RESULTS, MOCK_SEARCH_LOCATIONS } from './search.mock';
 import { Search } from './search';
 
-const BOSTON = { id: 1, name: 'Boston', country: 'United States', latitude: 42, longitude: -71 };
-
-// Made-up mix of countries and populations, in an order no sort option produces.
-// Massachusetts comes before Illinois so the name sort has to break the tie by region.
-const MIXED_RESULTS = [
-  { id: 10, name: 'Springvale', country: 'Australia', latitude: -38, longitude: 145 },
-  {
-    id: 13,
-    name: 'Springfield',
-    country: 'United States',
-    admin1: 'Massachusetts',
-    latitude: 42,
-    longitude: -73,
-    population: 155000,
-  },
-  {
-    id: 12,
-    name: 'Springfield Lakes',
-    country: 'Australia',
-    latitude: -28,
-    longitude: 153,
-    population: 20000,
-  },
-  {
-    id: 11,
-    name: 'Springfield',
-    country: 'United States',
-    admin1: 'Illinois',
-    latitude: 40,
-    longitude: -90,
-    population: 114000,
-  },
-];
+const SEATTLE = MOCK_SEARCH_LOCATIONS.seattle;
 
 describe('Search', () => {
   beforeEach(() => {
@@ -61,12 +30,12 @@ describe('Search', () => {
 
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
-  function submitBoston() {
+  function submitSeattle() {
     const fixture = TestBed.createComponent(Search);
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
     const input = page.querySelector('input')!;
-    input.value = 'Boston';
+    input.value = 'Seattle';
     input.dispatchEvent(new Event('input'));
     page.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     fixture.detectChanges();
@@ -74,15 +43,15 @@ describe('Search', () => {
     const request = TestBed.inject(HttpTestingController).expectOne(
       (req) =>
         req.url === 'https://geocoding-api.open-meteo.com/v1/search' &&
-        req.params.get('name') === 'Boston',
+        req.params.get('name') === 'Seattle',
     );
 
     return { fixture, page, request };
   }
 
   function showMixedResults() {
-    const { fixture, page, request } = submitBoston();
-    request.flush({ results: MIXED_RESULTS });
+    const { fixture, page, request } = submitSeattle();
+    request.flush({ results: MOCK_MIXED_SEARCH_RESULTS });
     fixture.detectChanges();
     return { fixture, page };
   }
@@ -124,27 +93,25 @@ describe('Search', () => {
     expect(input.getAttribute('aria-describedby')).toBe('city-name-error');
     expect(page.querySelector('#city-name-error')?.textContent).toBe(message);
 
-    input.value = 'Boston';
+    input.value = 'Seattle';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(page.querySelector('#city-name-error')).toBeNull();
   });
 
   it('shows loading, then renders cities returned by Open-Meteo', () => {
-    const { fixture, page, request } = submitBoston();
+    const { fixture, page, request } = submitSeattle();
     expect(page.querySelector('[role="status"]')?.textContent).toContain('Searching');
 
-    request.flush({
-      results: [{ id: 1, name: 'Boston', country: 'United States', latitude: 42, longitude: -71 }],
-    });
+    request.flush({ results: [SEATTLE] });
     fixture.detectChanges();
-    expect(page.querySelector('app-location-results li')?.textContent).toContain('Boston');
+    expect(page.querySelector('app-location-results li')?.textContent).toContain('Seattle');
     expect(page.querySelector('[role="status"]')?.textContent).toContain('1 result');
   });
 
   it('keeps Save disabled while logged out', () => {
-    const { fixture, page, request } = submitBoston();
-    request.flush({ results: [BOSTON] });
+    const { fixture, page, request } = submitSeattle();
+    request.flush({ results: [SEATTLE] });
     fixture.detectChanges();
 
     expect(page.querySelector<HTMLButtonElement>('app-location-results button')?.disabled).toBe(
@@ -154,8 +121,8 @@ describe('Search', () => {
 
   it('saves a city to the dashboard list when logged in', () => {
     TestBed.inject(AuthService).login({ username: 'demo', password: 'password' }).subscribe();
-    const { fixture, page, request } = submitBoston();
-    request.flush({ results: [BOSTON] });
+    const { fixture, page, request } = submitSeattle();
+    request.flush({ results: [SEATTLE] });
     fixture.detectChanges();
     const save = page.querySelector<HTMLButtonElement>('app-location-results button')!;
 
@@ -165,19 +132,19 @@ describe('Search', () => {
       TestBed.inject(SavedCitiesService)
         .cities()
         .map((city) => city.name),
-    ).toEqual(['Boston']);
-    expect(page.querySelector('.save-status')?.textContent).toBe('Saved Boston to your dashboard.');
+    ).toEqual(['Seattle']);
+    expect(page.querySelector('.save-status')?.textContent).toBe('Saved Seattle to your dashboard.');
 
     save.click();
     fixture.detectChanges();
     expect(TestBed.inject(SavedCitiesService).cities()).toHaveLength(1);
-    expect(page.querySelector('.save-status')?.textContent).toBe('Boston is already saved.');
+    expect(page.querySelector('.save-status')?.textContent).toBe('Seattle is already saved.');
   });
 
   it('tells the user when the saved city could not be stored', () => {
     TestBed.inject(AuthService).login({ username: 'demo', password: 'password' }).subscribe();
-    const { fixture, page, request } = submitBoston();
-    request.flush({ results: [BOSTON] });
+    const { fixture, page, request } = submitSeattle();
+    request.flush({ results: [SEATTLE] });
     fixture.detectChanges();
     vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
       throw new DOMException('Quota exceeded', 'QuotaExceededError');
@@ -241,8 +208,8 @@ describe('Search', () => {
     page.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     fixture.detectChanges();
     TestBed.inject(HttpTestingController)
-      .expectOne((req) => req.params.get('name') === 'Boston')
-      .flush({ results: MIXED_RESULTS });
+      .expectOne((req) => req.params.get('name') === 'Seattle')
+      .flush({ results: MOCK_MIXED_SEARCH_RESULTS });
     fixture.detectChanges();
 
     expect(shownCities(page)).toHaveLength(4);
@@ -250,7 +217,7 @@ describe('Search', () => {
   });
 
   it('explains when Open-Meteo is temporarily unavailable', () => {
-    const { fixture, page, request } = submitBoston();
+    const { fixture, page, request } = submitSeattle();
     request.flush(null, { status: 503, statusText: 'Unavailable' });
     fixture.detectChanges();
 
@@ -259,7 +226,7 @@ describe('Search', () => {
   });
 
   it('explains when the browser cannot reach Open-Meteo', () => {
-    const { fixture, page, request } = submitBoston();
+    const { fixture, page, request } = submitSeattle();
     request.error(new ProgressEvent('error'));
     fixture.detectChanges();
 
@@ -269,7 +236,7 @@ describe('Search', () => {
   });
 
   it('asks the user to wait when Open-Meteo rate-limits searches', () => {
-    const { fixture, page, request } = submitBoston();
+    const { fixture, page, request } = submitSeattle();
     request.flush(null, { status: 429, statusText: 'Too Many Requests' });
     fixture.detectChanges();
 
