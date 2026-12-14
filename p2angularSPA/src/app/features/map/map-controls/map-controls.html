@@ -1,0 +1,104 @@
+<section aria-label="Map controls">
+  <div class="layers" role="group" aria-label="Weather layer">
+    <button
+      type="button"
+      [attr.aria-pressed]="layer() === 'precipitation'"
+      (click)="layer.set('precipitation')"
+    >
+      Precipitation
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="layer() === 'temperature'"
+      (click)="layer.set('temperature')"
+    >
+      Temperature
+    </button>
+  </div>
+
+  @if (lastHour() >= 0) {
+    <div class="timeline" [class.running]="playing() && hour() > 0">
+      <button
+        type="button"
+        class="play"
+        [class.paused]="!playing()"
+        [disabled]="lastHour() === 0"
+        (click)="togglePlayback()"
+        [attr.aria-label]="playing() ? 'Pause' : 'Play'"
+      ></button>
+      <div class="track">
+        <div class="rail" aria-hidden="true" [style.--position]="progress() + '%'">
+          <strong>{{ timeLabel() }}</strong>
+          <div class="fill"></div>
+          @for (tick of ticks(); track tick.index) {
+            <i [style.left.%]="(100 * tick.index) / (lastHour() || 1)"></i>
+          }
+          <span class="thumb"></span>
+        </div>
+        <input
+          #slider
+          type="range"
+          min="0"
+          [max]="lastHour()"
+          step="1"
+          [disabled]="lastHour() === 0"
+          [value]="hour()"
+          (pointerdown)="playing.set(false)"
+          (input)="selectHour(slider.valueAsNumber)"
+          aria-label="Forecast hour"
+          [attr.aria-valuetext]="timeLabel()"
+        />
+        <div class="ends" aria-hidden="true">
+          <span>Now</span>
+          @if (lastHour() >= 9) {
+            <span class="marker" [style.left.%]="300 / lastHour()">{{
+              ticks()[3].clock
+            }}</span><span class="marker" [style.left.%]="600 / lastHour()">{{
+              ticks()[6].clock
+            }}</span>
+          }
+          @if (lastHour() > 0) {
+            <span>+{{ lastHour() }} h</span>
+          }
+        </div>
+      </div>
+    </div>
+    @if (layer() === 'precipitation') {
+      <div>
+        <h3>Precipitation (in/h)</h3>
+        <ul>
+          @for (level of levels; track level.label; let i = $index) {
+            <li>
+              <span class="swatch" [style.background]="level.color"></span>
+              {{ level.label }}
+              <span class="rate">
+                @if (i === 0) {
+                  &lt; {{ levels[1].min }}
+                } @else if ($last) {
+                  {{ level.min }}+
+                } @else {
+                  {{ level.min }} to &lt; {{ levels[i + 1].min }}
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+    } @else {
+      <div>
+        <h3>Temperature (°F)</h3>
+        <div class="bands">
+          @for (band of bands; track band.label) {
+            <span [style.border-color]="band.color">{{ band.label }}</span>
+          }
+        </div>
+      </div>
+    }
+    <div class="summary">
+      <h3>Selected hour</h3>
+      <p [attr.aria-live]="playing() ? 'off' : 'polite'">{{ summary() }}</p>
+    </div>
+  } @else {
+    <p role="status">No forecast hours available.</p>
+  }
+</section>
