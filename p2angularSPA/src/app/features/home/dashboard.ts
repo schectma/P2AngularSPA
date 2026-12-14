@@ -1,17 +1,41 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { SavedCitiesService } from '../../core/services/saved-cities.service';
 import type { GeoLocation } from '../../core/models/location.model';
+import { OpenMeteoService } from '../../core/services/open-meteo.service';
+import { SavedCitiesService } from '../../core/services/saved-cities.service';
+import { describeWeather } from '../../shared/utils/weather-code';
 
-export interface SavedCityCard {
-  readonly location: GeoLocation;
-  readonly temperature?: string;
-  readonly conditions?: string;
+@Component({
+  selector: 'app-city-weather',
+  imports: [DecimalPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    @if (current.isLoading()) {
+      Loading weather…
+    } @else if (current.hasValue()) {
+      @let reading = current.value();
+      <strong class="temperature">{{ reading.temperature | number: '1.0-0' }} °F</strong>
+      · {{ describeWeather(reading.weatherCode, reading.isDay).label }}
+    } @else {
+      Weather unavailable
+    }
+  `,
+})
+export class CityWeather {
+  private readonly weather = inject(OpenMeteoService);
+  readonly location = input.required<GeoLocation>();
+  protected readonly describeWeather = describeWeather;
+  protected readonly current = rxResource({
+    params: () => this.location(),
+    stream: ({ params }) => this.weather.getCurrentConditions(params.latitude, params.longitude),
+  });
 }
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink],
+  imports: [CityWeather, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page-head">
@@ -27,16 +51,16 @@ export interface SavedCityCard {
       @if (cities()[0]; as city) {
         <div class="hero-copy">
           <div class="hero-label"><span></span> FEATURED CITY</div>
-          <h2>{{ city.location.name }}</h2>
-          <p>{{ city.location.country }}</p>
+          <h2>{{ city.name }}</h2>
+          <p>{{ city.country }}</p>
         </div>
         <a
           class="hero-action"
-          [routerLink]="['/forecast', city.location.id]"
+          [routerLink]="['/forecast', city.id]"
           [queryParams]="{
-            city: city.location.name,
-            region: city.location.admin1,
-            country: city.location.country,
+            city: city.name,
+            region: city.admin1,
+            country: city.country,
           }"
           >View forecast ›</a
         >
@@ -56,36 +80,27 @@ export interface SavedCityCard {
       }
       @if (cities().length) {
         <ul class="responsive-grid city-grid" role="list">
-          @for (city of cities(); track city.location.id) {
+          @for (city of cities(); track city.id) {
             <li class="card">
-              <h3>{{ city.location.name }}</h3>
-              <p>{{ city.location.country }}</p>
-              @if (city.temperature || city.conditions) {
-                @if (city.temperature) {
-                  <p class="temperature">{{ city.temperature }}</p>
-                }
-                @if (city.conditions) {
-                  <p>{{ city.conditions }}</p>
-                }
-              } @else {
-                <p class="weather">Weather unavailable</p>
-              }
+              <h3>{{ city.name }}</h3>
+              <p>{{ city.country }}</p>
+              <p class="weather" role="status"><app-city-weather [location]="city" /></p>
               <a
                 class="details-link card-link"
-                [routerLink]="['/forecast', city.location.id]"
+                [routerLink]="['/forecast', city.id]"
                 [queryParams]="{
-                  city: city.location.name,
-                  region: city.location.admin1,
-                  country: city.location.country,
+                  city: city.name,
+                  region: city.admin1,
+                  country: city.country,
                 }"
-                [attr.aria-label]="'View details for ' + city.location.name"
+                [attr.aria-label]="'View details for ' + city.name"
                 >View details <span aria-hidden="true">›</span></a
               >
               <button
                 type="button"
                 class="remove"
-                [attr.aria-label]="'Remove ' + city.location.name"
-                (click)="savedCities.remove(city.location.id)"
+                [attr.aria-label]="'Remove ' + city.name"
+                (click)="savedCities.remove(city.id)"
               >
                 ×
               </button>
@@ -103,8 +118,5 @@ export interface SavedCityCard {
 })
 export class Dashboard {
   protected readonly savedCities = inject(SavedCitiesService);
-  // Weather fields stay empty until current conditions are fetched (#85).
-  readonly cities = computed<readonly SavedCityCard[]>(() =>
-    this.savedCities.cities().map((location) => ({ location })),
-  );
+  readonly cities = this.savedCities.cities;
 }
