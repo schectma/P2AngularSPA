@@ -51,6 +51,9 @@ export interface SavedCityCard {
     </section>
     <section class="cities" aria-labelledby="saved-cities-title">
       <h2 id="saved-cities-title">Saved cities</h2>
+      @if (savedCities.storageError(); as error) {
+        <p role="alert">{{ error }}</p>
+      }
       @if (cities().length) {
         <ul class="responsive-grid city-grid" role="list">
           @for (city of cities(); track city.location.id) {

@@ -174,6 +174,21 @@ describe('Search', () => {
     expect(page.querySelector('.save-status')?.textContent).toBe('Boston is already saved.');
   });
 
+  it('tells the user when the saved city could not be stored', () => {
+    TestBed.inject(AuthService).login({ username: 'demo', password: 'password' }).subscribe();
+    const { fixture, page, request } = submitBoston();
+    request.flush({ results: [BOSTON] });
+    fixture.detectChanges();
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError');
+    });
+
+    page.querySelector<HTMLButtonElement>('app-location-results button')!.click();
+    fixture.detectChanges();
+
+    expect(page.querySelector('.save-status')?.textContent).toContain('could not be stored');
+  });
+
   it('filters results by country and shows how many are hidden', () => {
     const { fixture, page } = showMixedResults();
     expect(resultCount(page)).toBe('4 results');

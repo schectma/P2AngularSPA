@@ -26,6 +26,8 @@ export class Search {
       return;
     }
     this.savedCities.add(location);
-    this.saveMessage.set(`Saved ${location.name} to your dashboard.`);
+    this.saveMessage.set(
+      this.savedCities.storageError() || `Saved ${location.name} to your dashboard.`,
+    );
   }
 }
