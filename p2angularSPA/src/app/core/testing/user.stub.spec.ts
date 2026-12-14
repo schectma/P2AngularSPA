@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MOCK_USER, createUserStub } from "./user.mock";
+import { MOCK_LOCATIONS } from "../mocks/location.mock";
 
 describe("User test data", () => {
   it("provides a mock user with a username, password and no saved locations", () => {
@@ -15,6 +16,15 @@ describe("User test data", () => {
       username: "test-user",
       password: "test-password",
       savedLocations: [],
+    });
+  });
+
+    it('creates a user stub with supplied saved locations', () => {
+    const savedLocations = [MOCK_LOCATIONS[0]];
+    expect(createUserStub({ savedLocations })).toEqual({
+      username: 'test-user',
+      password: 'test-password',
+      savedLocations: [MOCK_LOCATIONS[0]],
     });
   });
 

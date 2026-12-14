@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { AuthService, SESSION_STORAGE_KEY } from './auth.service';
+import { AuthService, SESSION_STORAGE_KEY } from '../services/auth.service';
 import { UserService } from '../../../core/services/user.service';
 import { createUserStub } from '../../../core/testing/user.mock';
 import { stubLocalStorage } from '../../../core/testing/local-storage.stub';
