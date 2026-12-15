@@ -64,4 +64,37 @@ describe('App', () => {
     expect(credit?.textContent?.trim()).toBe('Open-Meteo');
     expect(credit?.href).toBe('https://open-meteo.com/');
   });
+
+  it('toggles dark mode and restores the preference after reload', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const toggle = root.querySelector<HTMLButtonElement>('.theme-toggle')!;
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    toggle.click();
+    fixture.detectChanges();
+    expect(root.classList.contains('dark')).toBe(true);
+    fixture.destroy();
+
+    const restored = TestBed.createComponent(App);
+    restored.detectChanges();
+    const button = restored.nativeElement.querySelector('.theme-toggle') as HTMLButtonElement;
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    button.click();
+    restored.detectChanges();
+    expect(restored.nativeElement.classList.contains('dark')).toBe(false);
+  });
+
+  it('allows theme changes when storage is unavailable', () => {
+    const blocked = () => {
+      throw new Error('Storage blocked');
+    };
+    vi.spyOn(localStorage, 'getItem').mockImplementation(blocked);
+    vi.spyOn(localStorage, 'setItem').mockImplementation(blocked);
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.theme-toggle').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.classList.contains('dark')).toBe(true);
+  });
 });
