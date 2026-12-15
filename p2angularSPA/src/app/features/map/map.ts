@@ -1,5 +1,12 @@
-import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
@@ -12,22 +19,12 @@ import { SavedCitiesService } from '../../core/services/saved-cities.service';
 import { ApiStatus } from '../../shared/components/api-status/api-status';
 import { PrecipitationMapService } from './precipitation-map.service';
 
-interface MapCell {
-  isCity: boolean;
-  color: string;
-}
-
-function colorForPrecipitation(precipitation: number): string {
-  if (precipitation >= 0.31) return '#244b79';
-  if (precipitation >= 0.16) return '#477eaf';
-  if (precipitation >= 0.04) return '#8fc2e8';
-  if (precipitation > 0) return '#c8e3f6';
-  return '#f0f3f7';
-}
+import { MapControls } from './map-controls/map-controls';
+import type { MapLayer } from './map-controls/map-legend';
 
 @Component({
   selector: 'app-precipitation-map',
-  imports: [ApiStatus, DecimalPipe, RouterLink],
+  imports: [ApiStatus, DatePipe, DecimalPipe, MapControls, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './map.html',
   styleUrl: './map.css',
@@ -46,18 +43,21 @@ export class PrecipitationMap {
   );
 
   protected readonly gridState = this.loadGrid();
+  protected readonly layer = signal<MapLayer>('precipitation');
+  protected readonly hour = linkedSignal({ source: this.city, computation: () => 0 });
+  protected readonly metric = computed(() =>
+    this.layer() === 'precipitation'
+      ? { name: 'Precipitation', unit: 'in/h', digits: '1.2-3' }
+      : { name: 'Temperature', unit: '°F', digits: '1.0-1' },
+  );
   protected readonly cells = computed(() => {
-    const grid = this.gridState().data;
-    return grid
-      ? this.mapData
-          .peakPrecipitationGrid(grid)
-          .map((row) =>
-            row.map((cell) => ({ ...cell, color: colorForPrecipitation(cell.precipitation) })),
-          )
-      : null;
+    const rows = this.gridState().data?.cells[this.hour()];
+    return rows?.length ? this.mapData.hourlyCells(rows, this.layer()) : null;
   });
-  protected readonly hasPrecipitation = computed(
-    () => this.cells()?.some((row) => row.some((cell) => cell.precipitation > 0)) ?? false,
+  protected readonly dryForecast = computed(() =>
+    this.gridState().data?.cells.every((rows) =>
+      rows.every((row) => row.every((cell) => cell.precipitation === 0)),
+    ),
   );
 
   private loadGrid() {
