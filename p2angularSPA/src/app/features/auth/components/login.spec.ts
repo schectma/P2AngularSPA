@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { stubLocalStorage } from '../../../core/testing/local-storage.stub';
 import { Login } from './login';
 
 describe('Login', () => {
   beforeEach(() => {
+    stubLocalStorage();
     sessionStorage.clear();
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
   });
