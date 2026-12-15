@@ -123,49 +123,20 @@ h1 {
     0 0 4px #fff;
 }
 
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem 1rem;
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 23.5rem;
+  align-items: start;
+  gap: 1rem;
   margin-top: 1.25rem;
-  padding: 0;
-  color: #34425a;
-  font-size: 0.8rem;
-  list-style: none;
 }
-
-.legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
+.map-card {
+  margin: 0;
 }
-
-.swatch {
-  width: 0.9rem;
-  height: 0.9rem;
-  border: 1px solid #8390a0;
-  border-radius: 2px;
-}
-
-.none {
-  background: #f0f3f7;
-}
-
-.light {
-  background: #c8e3f6;
-}
-
-.moderate {
-  background: #8fc2e8;
-}
-
-.heavy {
-  background: #477eaf;
-}
-
-.very-heavy {
-  background: #244b79;
+@media (max-width: 52rem) {
+  .map-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .dry-message {
