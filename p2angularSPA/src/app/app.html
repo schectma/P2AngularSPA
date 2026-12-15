@@ -42,6 +42,11 @@
       >
     </nav>
   </div>
+  @if (themeSaveFailed()) {
+    <p class="shell" role="alert">
+      Theme changed, but your browser couldn't save it for next time.
+    </p>
+  }
 </header>
 <main class="shell"><router-outlet /></main>
 <footer>

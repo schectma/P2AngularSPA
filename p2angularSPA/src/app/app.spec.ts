@@ -5,6 +5,10 @@ import { AuthService } from './features/auth/services/auth.service';
 import { stubLocalStorage } from './core/testing/local-storage.stub';
 
 describe('App', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   beforeEach(async () => {
     sessionStorage.clear();
     stubLocalStorage();
@@ -86,15 +90,24 @@ describe('App', () => {
   });
 
   it('allows theme changes when storage is unavailable', () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const blocked = () => {
       throw new Error('Storage blocked');
     };
     vi.spyOn(localStorage, 'getItem').mockImplementation(blocked);
-    vi.spyOn(localStorage, 'setItem').mockImplementation(blocked);
+    vi.spyOn(localStorage, 'setItem').mockImplementationOnce(blocked);
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     fixture.nativeElement.querySelector('.theme-toggle').click();
     fixture.detectChanges();
     expect(fixture.nativeElement.classList.contains('dark')).toBe(true);
+    expect(warning).toHaveBeenCalledWith(expect.stringContaining('read'), expect.any(Error));
+    expect(warning).toHaveBeenCalledWith(expect.stringContaining('save'), expect.any(Error));
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
+      "couldn't save",
+    );
+    fixture.nativeElement.querySelector('.theme-toggle').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
   });
 });

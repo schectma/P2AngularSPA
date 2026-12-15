@@ -8,7 +8,8 @@ const THEME_KEY = 'city-weather.theme';
 function prefersDarkMode(): boolean {
   try {
     return localStorage.getItem(THEME_KEY) === 'dark';
-  } catch {
+  } catch (error) {
+    console.warn('Could not read the saved theme. Using light mode.', error);
     return false;
   }
 }
@@ -22,6 +23,7 @@ function prefersDarkMode(): boolean {
 })
 export class App {
   protected readonly darkMode = signal(prefersDarkMode());
+  protected readonly themeSaveFailed = signal(false);
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -35,8 +37,10 @@ export class App {
     this.darkMode.update((enabled) => !enabled);
     try {
       localStorage.setItem(THEME_KEY, this.darkMode() ? 'dark' : 'light');
-    } catch {
-      // The toggle still works for this visit when browser storage is blocked.
+      this.themeSaveFailed.set(false);
+    } catch (error) {
+      console.warn('Could not save the theme preference.', error);
+      this.themeSaveFailed.set(true);
     }
   }
 
