@@ -88,5 +88,3 @@ FOSS weather API that aggregates and makes accessible data from weather stations
 ---
 
 ## Known Limitations
-
-- Authentication is simulated in the browser with no backend. The demo credentials ship in the app bundle, so there's no real security (not in scope).
