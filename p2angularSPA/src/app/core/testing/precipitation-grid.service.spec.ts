@@ -76,6 +76,11 @@ describe('PrecipitationGridService', () => {
   it.each([
     ['fewer results than points', [dry]],
     ['a result without hourly data', [dry, dry, dry, { hourly: null }]],
+    [
+      'an empty hourly response',
+      [dry, dry, dry, { hourly: { time: [], precipitation: [], temperature_2m: [] } }],
+    ],
+    ['hourly arrays with different lengths', [dry, dry, dry, pointResponse([0], [40, 41])]],
   ])('returns undefined for %s', async (_, body) => {
     const grid = firstValueFrom(service.getGrid(POINTS));
     httpTestingController.expectOne((req) => req.url === FORECAST_URL).flush(body);

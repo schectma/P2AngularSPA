@@ -28,6 +28,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/details/forecast').then((m) => m.Forecast),
   },
   {
+    // :id is the GeoLocation id of the city being shown.
+    path: 'map/:id',
+    title: 'Precipitation map | City Weather',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/map/map').then((m) => m.PrecipitationMap),
+  },
+  {
     path: '**',
     title: 'Page not found | City Weather',
     loadComponent: () => import('./features/not-found/not-found').then((m) => m.NotFound),
