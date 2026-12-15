@@ -2,10 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { AuthService } from './features/auth/services/auth.service';
+import { stubLocalStorage } from './core/testing/local-storage.stub';
 
 describe('App', () => {
   beforeEach(async () => {
     sessionStorage.clear();
+    stubLocalStorage();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter([])],

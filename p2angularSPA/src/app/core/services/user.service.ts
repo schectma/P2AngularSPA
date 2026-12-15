@@ -16,23 +16,21 @@ export class UserService {
   // Adds the user, or replaces the stored user with the same username.
   save(user: User): void {
     const others = readUsers().filter((stored) => stored.username !== user.username);
-    try {
-      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify([...others, user]));
-    } catch {
-      // Storage blocked or full: the change is lost, but the app keeps working for this visit.
-    }
+    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify([...others, user]));
   }
 }
 
 // Storage can be edited by hand, so only well-formed users are kept.
 function readUsers(): User[] {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) ?? 'null');
-    if (!Array.isArray(value)) return [DEMO_USER];
-    return value.filter(isUser);
-  } catch {
+  const stored = localStorage.getItem(USERS_STORAGE_KEY);
+  if(stored === null) {
     return [DEMO_USER];
   }
+  const value: unknown = JSON.parse(stored);
+  if (!Array.isArray(value)) {
+    return [DEMO_USER];
+  }
+  return value.filter(isUser);
 }
 
 function isUser(value: unknown): value is User {
