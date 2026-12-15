@@ -74,16 +74,32 @@ describe('PrecipitationMap', () => {
     expect(points[5][5]).toEqual({ latitude: city.latitude, longitude: city.longitude });
   });
 
-  it('colors each cell by its peak hourly precipitation in the forecast window', async () => {
+  it('keeps the map, tooltip, table and legend in sync without requesting another grid', async () => {
     getGrid.mockReturnValue(of(makeGrid(0, 0.35)));
-
     const page = await openCity(city.id);
-
-    expect(page.querySelector('.city-cell')?.getAttribute('style')).toContain(
-      'background-color: rgb(36, 75, 121)',
-    );
-    expect(page.querySelector('.city-value')?.textContent).toContain('0.35 in/h');
+    const cell = page.querySelector<HTMLElement>('.city-cell')!;
+    const slider = page.querySelector<HTMLInputElement>('input[type=range]')!;
+    expect(page.querySelector('.city-value')?.textContent).toContain('0.00 in/h');
     expect(page.querySelector('.dry-message')).toBeNull();
+    expect(page.querySelector('.map-summary')?.textContent).toContain('Dec 14, 12:00 AM');
+    slider.value = '11';
+    slider.dispatchEvent(new Event('input'));
+    TestBed.tick();
+    expect(cell.style.backgroundColor).toBe('rgb(220, 38, 38)');
+    expect(cell.title).toContain('0.35 in/h');
+    expect(page.querySelector('.city-value')?.textContent).toContain('0.35 in/h');
+    expect(page.querySelector('.summary')?.textContent).toContain('0.35 in/h');
+    expect(page.querySelector('caption')?.textContent).toContain('Dec 14, 11:00 AM');
+
+    page.querySelectorAll<HTMLButtonElement>('.layers button')[1].click();
+    TestBed.tick();
+    expect(cell.style.backgroundColor).toBe('rgb(76, 153, 219)');
+    expect(cell.title).toContain('40 °F');
+    expect(page.querySelector('.city-value')?.textContent).toContain('40 °F');
+    expect(page.querySelector('caption')?.textContent).toContain('Temperature');
+    expect(page.querySelector('.bands')).not.toBeNull();
+    expect(page.textContent).not.toContain('in/h');
+    expect(getGrid).toHaveBeenCalledTimes(1);
   });
 
   it('shows loading while the forecast request is pending', async () => {
