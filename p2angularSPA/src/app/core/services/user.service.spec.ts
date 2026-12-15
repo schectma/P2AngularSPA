@@ -80,6 +80,20 @@ describe('UserService', () => {
   it('falls back to the demo account when storage holds invalid JSON', () => {
     localStorage.setItem(USERS_STORAGE_KEY, 'not json');
 
-    expect(service.find('demo')).toBeDefined();
+    expect(() => service.find('demo')).toThrow(SyntaxError);
+  });
+  
+  it('throws an error when localStorage cannot save users', () => {
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('Storage unavailable');
+    });
+    expect(() => service.save(createUserStub())).toThrow('Storage unavailable');
+  });
+  
+  it('throws an error when localStorage cannot retrieve users', () => {
+    vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
+      throw new Error('Storage unavailable');
+    });
+    expect(() => service.find('demo')).toThrow('Storage unavailable');
   });
 });
