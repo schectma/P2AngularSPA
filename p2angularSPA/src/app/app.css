@@ -108,7 +108,8 @@ nav button {
   align-items: center;
   gap: 6px;
 }
-nav .theme-toggle {
+nav .theme-toggle,
+nav .font-toggle {
   display: grid;
   place-items: center;
   flex: none;
@@ -126,6 +127,16 @@ nav .theme-toggle {
 }
 .theme-toggle[aria-pressed='true'] {
   color: #ffce68;
+}
+/* Shown in OpenDyslexic either way so the button previews the font it switches to. */
+nav .font-toggle {
+  font:
+    700 14px/1 OpenDyslexic,
+    sans-serif;
+}
+.font-toggle[aria-pressed='true'] {
+  background: var(--light);
+  color: var(--accent);
 }
 .account {
   color: var(--ink);

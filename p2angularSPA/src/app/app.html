@@ -28,6 +28,16 @@
         >
           <app-weather-icon [name]="darkMode() ? 'sun' : 'moon'" />
         </button>
+        <button
+          type="button"
+          class="font-toggle"
+          aria-label="Dyslexia-friendly font"
+          [attr.aria-pressed]="dyslexicFont()"
+          [title]="dyslexicFont() ? 'Switch to the default font' : 'Switch to OpenDyslexic'"
+          (click)="toggleFont()"
+        >
+          <span aria-hidden="true">Aa</span>
+        </button>
       </div>
       <a class="search" routerLink="/search" routerLinkActive="active" ariaCurrentWhenActive="page"
         >Search</a
@@ -46,6 +56,9 @@
     <p class="shell" role="alert">
       Theme changed, but your browser couldn't save it for next time.
     </p>
+  }
+  @if (fontSaveFailed()) {
+    <p class="shell" role="alert">Font changed, but your browser couldn't save it for next time.</p>
   }
 </header>
 <main class="shell"><router-outlet /></main>

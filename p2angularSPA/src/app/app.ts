@@ -14,9 +14,20 @@ function prefersDarkMode(): boolean {
   }
 }
 
+const FONT_KEY = 'city-weather.font';
+
+function prefersDyslexicFont(): boolean {
+  try {
+    return localStorage.getItem(FONT_KEY) === 'dyslexic';
+  } catch (error) {
+    console.warn('Could not read the saved font. Using the default font.', error);
+    return false;
+  }
+}
+
 @Component({
   selector: 'app-root',
-  host: { '[class.dark]': 'darkMode()' },
+  host: { '[class.dark]': 'darkMode()', '[class.dyslexic-font]': 'dyslexicFont()' },
   imports: [RouterOutlet, RouterLink, RouterLinkActive, WeatherIcon],
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -24,6 +35,8 @@ function prefersDarkMode(): boolean {
 export class App {
   protected readonly darkMode = signal(prefersDarkMode());
   protected readonly themeSaveFailed = signal(false);
+  protected readonly dyslexicFont = signal(prefersDyslexicFont());
+  protected readonly fontSaveFailed = signal(false);
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -41,6 +54,17 @@ export class App {
     } catch (error) {
       console.warn('Could not save the theme preference.', error);
       this.themeSaveFailed.set(true);
+    }
+  }
+
+  protected toggleFont(): void {
+    this.dyslexicFont.update((enabled) => !enabled);
+    try {
+      localStorage.setItem(FONT_KEY, this.dyslexicFont() ? 'dyslexic' : 'default');
+      this.fontSaveFailed.set(false);
+    } catch (error) {
+      console.warn('Could not save the font preference.', error);
+      this.fontSaveFailed.set(true);
     }
   }
 

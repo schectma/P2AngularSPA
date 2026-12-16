@@ -110,4 +110,50 @@ describe('App', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
   });
+
+  it('toggles the dyslexia-friendly font and restores the preference after reload', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const toggle = root.querySelector<HTMLButtonElement>('.font-toggle')!;
+    expect(toggle.getAttribute('aria-label')).toBe('Dyslexia-friendly font');
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    toggle.click();
+    fixture.detectChanges();
+    expect(root.classList.contains('dyslexic-font')).toBe(true);
+    fixture.destroy();
+
+    const restored = TestBed.createComponent(App);
+    restored.detectChanges();
+    const button = restored.nativeElement.querySelector('.font-toggle') as HTMLButtonElement;
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    button.click();
+    restored.detectChanges();
+    expect(restored.nativeElement.classList.contains('dyslexic-font')).toBe(false);
+  });
+
+  it('allows font changes when storage is unavailable', () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const blocked = () => {
+      throw new Error('Storage blocked');
+    };
+    vi.spyOn(localStorage, 'getItem').mockImplementation(blocked);
+    vi.spyOn(localStorage, 'setItem').mockImplementationOnce(blocked);
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.font-toggle').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.classList.contains('dyslexic-font')).toBe(true);
+    expect(warning).toHaveBeenCalledWith(expect.stringContaining('saved font'), expect.any(Error));
+    expect(warning).toHaveBeenCalledWith(
+      expect.stringContaining('save the font'),
+      expect.any(Error),
+    );
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
+      'Font changed',
+    );
+    fixture.nativeElement.querySelector('.font-toggle').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+  });
 });
