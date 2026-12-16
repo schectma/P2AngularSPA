@@ -55,24 +55,26 @@ import { CityWeather } from './city-weather';
               <h3>{{ city.name }}</h3>
               <p>{{ city.country }}</p>
               <p class="weather" role="status"><app-city-weather [location]="city" /></p>
-              <a
-                class="details-link card-link"
-                [routerLink]="['/forecast', city.id]"
-                [queryParams]="{
-                  city: city.name,
-                  region: city.admin1,
-                  country: city.country,
-                }"
-                [attr.aria-label]="'View details for ' + city.name"
-                >View details <span aria-hidden="true">›</span></a
-              >
-              <a
-                class='details-link card-link map-link'
-                [routerLink]="['/map', city.id]"
-                [attr.aria-label]="'View map for ' + city.name"
-              >
-                View map <span aria-hidden="true">›</span></a
-              >
+              <div class="card-actions">
+                <a
+                  class="details-link card-link"
+                  [routerLink]="['/forecast', city.id]"
+                  [queryParams]="{
+                    city: city.name,
+                    region: city.admin1,
+                    country: city.country,
+                  }"
+                  [attr.aria-label]="'View details for ' + city.name"
+                  >View details <span aria-hidden="true">›</span></a
+                >
+                <a
+                  class='details-link card-link map-link'
+                  [routerLink]="['/map', city.id]"
+                  [attr.aria-label]="'View map for ' + city.name"
+                >
+                  View map <span aria-hidden="true">›</span></a
+                >
+              </div>
               <button
                 type="button"
                 class="remove"
