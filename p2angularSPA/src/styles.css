@@ -12,6 +12,25 @@
   font-display: swap;
   src: url('./fonts/dm-sans.woff2') format('woff2');
 }
+@font-face {
+  font-family: 'OpenDyslexic';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/opendyslexic-regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'OpenDyslexic';
+  font-style: normal;
+  font-weight: 700 800;
+  font-display: swap;
+  src: url('./fonts/opendyslexic-bold.woff2') format('woff2');
+}
+/* !important because component styles set Manrope through the `font` shorthand with higher specificity. */
+app-root.dyslexic-font,
+app-root.dyslexic-font * {
+  font-family: 'OpenDyslexic', sans-serif !important;
+}
 :root {
   font-family: 'DM Sans', system-ui, sans-serif;
   background: #f3f5f9;
