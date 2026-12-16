@@ -7,6 +7,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { OpenMeteoLocationSearchService } from './core/services/open-meteo-location-search.service';
 import { OpenMeteoServiceStub } from './core/stubs/open-meteo.service.stub';
 import { OpenMeteoService } from './core/services/open-meteo.service';
+import { PrecipitationGridService } from './core/services/precipitation-grid.service';
 import { AuthService } from './features/auth/services/auth.service';
 import { AuthResponse, User } from './features/auth/models/auth.model';
 
@@ -33,6 +34,7 @@ describe('routes', () => {
         { provide: AuthService, useClass: AuthServiceStub },
         { provide: OpenMeteoLocationSearchService, useValue: { searchLocations: () => of([]) } },
         { provide: OpenMeteoService, useClass: OpenMeteoServiceStub },
+        { provide: PrecipitationGridService, useValue: { getGrid: () => of(undefined) } },
       ],
     });
   });
@@ -53,11 +55,12 @@ describe('routes', () => {
     ['/search', 'Find a city'],
     ['/dashboard', 'Dashboard'],
     ['/forecast/2643743', 'Forecast'],
+    ['/map/2643743', 'City not found'],
   ])('renders the page for %s', async (url, heading) => {
     expect(await headingAt(url)).toBe(heading);
   });
 
-  it.each(['/dashboard', '/forecast/2643743'])(
+  it.each(['/dashboard', '/forecast/2643743', '/map/2643743'])(
     'redirects %s to login when logged out',
     async (url) => {
       (TestBed.inject(AuthService) as unknown as AuthServiceStub).loggedIn = false;

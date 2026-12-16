@@ -1,0 +1,132 @@
+<a class="back" routerLink="/dashboard">← Back to Dashboard</a>
+
+@if (city(); as location) {
+  <header class="page-heading">
+    <div>
+      <h1>{{ location.name }}</h1>
+      <p>{{ metric().name }} forecast · next 12 hours</p>
+    </div>
+    <span class="forecast-badge">Forecast, not live radar</span>
+  </header>
+
+  <app-api-status [state]="gridState()" />
+
+  @if (gridState().data; as grid) {
+    @if (layer() === 'precipitation' && dryForecast()) {
+      <p class="dry-message" role="status">No precipitation expected in the next 12 hours.</p>
+    }
+
+    @if (cells(); as rows) {
+      <!-- Keep the city's local clock time independent of the browser's time zone. -->
+      @let time = grid.times[hour()] + 'Z' | date: 'MMM d, h:mm a' : 'UTC';
+      @let label = metric().name + ' · ' + time + ' (' + metric().unit + ')';
+      <div class="map-layout">
+        <section class="map-card" aria-labelledby="map-title">
+          <h2 id="map-title" class="visually-hidden">{{ metric().name }} map</h2>
+          <p class="map-summary">
+            {{ label }}
+          </p>
+          <div class="map-frame">
+            <span class="compass north" aria-hidden="true">N</span>
+            <div class="grid-row">
+              <span class="compass west" aria-hidden="true">W</span>
+              <div
+                class="map-grid"
+                role="img"
+                [attr.aria-label]="
+                  label + '. City marked in the center. See the table below for values.'
+                "
+              >
+                @for (row of rows; track $index; let rowIndex = $index) {
+                  @for (cell of row; track $index; let columnIndex = $index) {
+                    <span
+                      class="map-cell"
+                      [class.city-cell]="cell.isCity"
+                      [style.background-color]="cell.color"
+                      [attr.title]="
+                        'Row ' +
+                        (rowIndex + 1) +
+                        ', column ' +
+                        (columnIndex + 1) +
+                        ': ' +
+                        (cell.value === null
+                          ? 'Unavailable'
+                          : (cell.value | number: metric().digits) + ' ' + metric().unit) +
+                        (cell.isCity ? ' (city)' : '')
+                      "
+                      aria-hidden="true"
+                    >
+                      @if (cell.isCity) {
+                        <span class="city-marker">●</span>
+                      }
+                    </span>
+                  }
+                }
+              </div>
+              <span class="compass east" aria-hidden="true">E</span>
+            </div>
+            <span class="compass south" aria-hidden="true">S</span>
+          </div>
+        </section>
+        <app-map-controls
+          [grid]="grid"
+          [cityName]="location.name"
+          [(hour)]="hour"
+          [(layer)]="layer"
+        />
+      </div>
+
+      <details class="table-section">
+        <summary>Show as table</summary>
+        <p id="table-description">
+          Rows run north to south. Columns run west to east. The city is at the center.
+        </p>
+        <div class="table-scroll">
+          <table aria-describedby="table-description">
+            <caption>
+              {{
+                location.name
+              }}
+              ·
+              {{
+                label
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Row</th>
+                @for (cell of rows[0]; track $index; let columnIndex = $index) {
+                  <th scope="col">Column {{ columnIndex + 1 }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows; track $index; let rowIndex = $index) {
+                <tr>
+                  <th scope="row">North to south {{ rowIndex + 1 }}</th>
+                  @for (cell of row; track $index) {
+                    <td [class.city-value]="cell.isCity">
+                      @if (cell.isCity) {
+                        <span class="visually-hidden">City location: </span>
+                      }
+                      @if (cell.value === null) {
+                        Unavailable
+                      } @else {
+                        {{ cell.value | number: metric().digits }} {{ metric().unit }}
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    }
+  }
+} @else {
+  <section class="not-found" role="status">
+    <h1>City not found</h1>
+    <p>Choose a saved city from your Dashboard to view its precipitation forecast.</p>
+  </section>
+}
