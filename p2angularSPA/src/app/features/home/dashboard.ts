@@ -66,6 +66,13 @@ import { CityWeather } from './city-weather';
                 [attr.aria-label]="'View details for ' + city.name"
                 >View details <span aria-hidden="true">›</span></a
               >
+              <a
+                class='details-link card-link map-link'
+                [routerLink]="['/map', city.id]"
+                [attr.aria-label]="'View map for ' + city.name"
+              >
+                View map <span aria-hidden="true">›</span></a
+              >
               <button
                 type="button"
                 class="remove"

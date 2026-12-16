@@ -5,6 +5,13 @@
   <div class="location">
     <h2>{{ location.name }}</h2>
     <p>{{ location.admin1 ? location.admin1 + ', ' : '' }}{{ location.country }}</p>
+  <a
+    class="map-link"
+    [routerLink]="['/map', location.id]"
+    [attr.aria-label]="'View map for ' + location.name"
+  >
+    View map <span aria-hidden="true">›</span>
+  </a>
   </div>
 
   <app-api-status [state]="weatherState()" />
