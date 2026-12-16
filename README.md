@@ -84,7 +84,3 @@ FOSS weather API that aggregates and makes accessible data from weather stations
 - Search & filter locations: type any city name and choose from global results. Filter by country and sort by relevance, name, or population. 
 - Saved cities: while logged in, save cities from search results and remove them from the Dashboard. Each user's list is kept in `localStorage`.
 - View forecast: see detailed weather conditions (current and future) for saved locations.
-
----
-
-## Known Limitations
