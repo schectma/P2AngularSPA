@@ -5,6 +5,10 @@ import { AuthService } from './features/auth/services/auth.service';
 import { stubLocalStorage } from './core/testing/local-storage.stub';
 
 describe('App', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   beforeEach(async () => {
     sessionStorage.clear();
     stubLocalStorage();
@@ -63,5 +67,47 @@ describe('App', () => {
 
     expect(credit?.textContent?.trim()).toBe('Open-Meteo');
     expect(credit?.href).toBe('https://open-meteo.com/');
+  });
+
+  it('toggles dark mode and restores the preference after reload', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const toggle = root.querySelector<HTMLButtonElement>('.theme-toggle')!;
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    toggle.click();
+    fixture.detectChanges();
+    expect(root.classList.contains('dark')).toBe(true);
+    fixture.destroy();
+
+    const restored = TestBed.createComponent(App);
+    restored.detectChanges();
+    const button = restored.nativeElement.querySelector('.theme-toggle') as HTMLButtonElement;
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    button.click();
+    restored.detectChanges();
+    expect(restored.nativeElement.classList.contains('dark')).toBe(false);
+  });
+
+  it('allows theme changes when storage is unavailable', () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const blocked = () => {
+      throw new Error('Storage blocked');
+    };
+    vi.spyOn(localStorage, 'getItem').mockImplementation(blocked);
+    vi.spyOn(localStorage, 'setItem').mockImplementationOnce(blocked);
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.theme-toggle').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.classList.contains('dark')).toBe(true);
+    expect(warning).toHaveBeenCalledWith(expect.stringContaining('read'), expect.any(Error));
+    expect(warning).toHaveBeenCalledWith(expect.stringContaining('save'), expect.any(Error));
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
+      "couldn't save",
+    );
+    fixture.nativeElement.querySelector('.theme-toggle').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
   });
 });

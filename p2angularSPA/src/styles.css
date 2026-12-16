@@ -242,3 +242,117 @@ footer a:hover {
 app-hourly-strip ol {
   position: relative;
 }
+/* Shared theme for routed views. */
+app-root.dark main.shell {
+  :is(
+    .login-panel,
+    .search-form,
+    .card,
+    app-location-results li,
+    .panel,
+    .hour,
+    app-api-status .message,
+    input,
+    select
+  ) {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  :is(input, select) {
+    background: #101b2e;
+    border-color: #637795;
+  }
+  :is(.current, .aspect, .secondary, .add-tile, app-location-results button) {
+    background: var(--light);
+    border-color: var(--line);
+  }
+  :is(
+    .eyebrow,
+    .secondary,
+    .card-link,
+    .remove,
+    .back,
+    .add-tile,
+    .condition-icon,
+    .precipitation,
+    app-location-results button
+  ) {
+    color: var(--accent);
+  }
+  :is(.secondary, .add-tile, .remove, app-location-results button):enabled:hover,
+  .add-tile:hover {
+    background: var(--hover);
+  }
+  :is(
+    .location p,
+    .current h2,
+    .condition,
+    .high-low,
+    .aspect dt,
+    .time,
+    .daily-header p,
+    .daily-date,
+    .precipitation-label,
+    .temperature-label,
+    .temperature-low
+  ) {
+    color: var(--muted);
+  }
+  :is(
+    .daily-header h2,
+    .daily-day,
+    .condition-description,
+    .daily-precipitation strong,
+    .temperature-high
+  ) {
+    color: var(--ink);
+  }
+  .daily-row {
+    border-color: var(--line);
+  }
+  :is(.field-error, .search-error, .login-panel .error, app-api-status .message.error) {
+    color: #ffa6b3;
+  }
+  :focus-visible {
+    outline-color: #9ebaff;
+  }
+}
+
+app-root.dark main.shell app-precipitation-map {
+  color: var(--ink);
+  :is(.map-card, .table-section, .not-found, app-map-controls section, td, th) {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  :is(.forecast-badge, .timeline, .layers, .dry-message, thead th, tbody th) {
+    background: var(--light);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  :is(
+    .map-summary,
+    .compass,
+    .page-heading p,
+    .table-section p,
+    .ends,
+    .layers button,
+    .not-found p
+  ) {
+    color: var(--muted);
+  }
+  .table-section summary {
+    color: var(--accent);
+  }
+  .layers button[aria-pressed='true'] {
+    background: var(--surface);
+    color: var(--accent);
+  }
+  .map-cell {
+    border-color: #6a7890;
+  }
+  .city-value {
+    outline-color: var(--accent);
+  }
+}
