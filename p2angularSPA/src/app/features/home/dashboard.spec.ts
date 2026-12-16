@@ -89,4 +89,21 @@ describe('Dashboard', () => {
     expect(page.textContent).toContain('No saved cities yet.');
     expect(TestBed.inject(SavedCitiesService).cities()).toEqual([]);
   });
+
+  it('provides a map link for every saved city', () => {
+    const saved = TestBed.inject(SavedCitiesService);
+    saved.add(MOCK_DASHBOARD_CITY);
+    saved.add(MOCK_DENVER);
+
+    const fixture = TestBed.createComponent(Dashboard);
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    const mapLinks = page.querySelectorAll<HTMLAnchorElement>('a.map-link');
+
+    expect(Array.from(mapLinks, (link) => link.getAttribute('href'))).toEqual([
+      `/map/${MOCK_DASHBOARD_CITY.id}`,
+      `/map/${MOCK_DENVER.id}`,
+    ]);
+  });
 });

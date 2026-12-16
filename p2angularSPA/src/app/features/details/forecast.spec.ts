@@ -158,4 +158,13 @@ describe('Forecast', () => {
       'Could not load the forecast',
     );
   });
+
+  it('provides a map link for the selected city', async () => {
+    const page = await openCity(city.id);
+    const mapLink = page.querySelector<HTMLAnchorElement>('a.map-link');
+
+    expect(mapLink).not.toBeNull();
+    expect(mapLink?.getAttribute('href')).toBe(`/map/${city.id}`);
+    expect(mapLink?.getAttribute('aria-label')).toBe(`View map for ${city.name}`);
+  });
 });
