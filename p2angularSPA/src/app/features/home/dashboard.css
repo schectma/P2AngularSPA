@@ -101,6 +101,15 @@
   align-self: start;
   margin-top: auto;
 }
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: auto;
+}
+.card-actions .card-link {
+  margin-top: 0;
+}
 .remove {
   position: absolute;
   top: 14px;
