@@ -35,7 +35,7 @@ flowchart LR
         Guard["Auth Guard"]
 
         subgraph Features["Features"]
-            Pages["Login · Home · Search · Details · 404"]
+            Pages["Login · Home · Search · Details · Map · 404"]
         end
 
         Shared["Shared UI Components"]
@@ -80,7 +80,8 @@ FOSS weather API that aggregates and makes accessible data from weather stations
 
 ## Features
 
-- Simulated login: sign in with the demo account `demo` / `password`. The session lasts until the browser tab closes. Dashboard and Forecast require login and redirect to the login page when logged out.
+- Simulated login: sign in with the demo account `demo` / `password`. The session lasts until the browser tab closes. Dashboard, Forecast, and Map require login and redirect to the login page when logged out.
 - Search & filter locations: type any city name and choose from global results. Filter by country and sort by relevance, name, or population. 
 - Saved cities: while logged in, save cities from search results and remove them from the Dashboard. Each user's list is kept in `localStorage`.
 - View forecast: see detailed weather conditions (current and future) for saved locations.
+- Precipitation map: open "View map" from the Dashboard or a forecast page to see a color-coded grid of the area around a saved city, with the city marked in the center. Switch between precipitation and temperature layers, scrub or play through the next 12 hours, and read the legend and a summary of the selected hour. The map is a forecast, not live radar, and every value is also available in a "Show as table" view for screen readers and keyboard users.
