@@ -192,6 +192,9 @@ nav a.section-active {
   }
   .actions {
     grid-column: 2;
+    /* Lets the toggles drop below the account button instead of squeezing it to one letter wide. */
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
   nav .account {
     padding-inline: 5px;
