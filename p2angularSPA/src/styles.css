@@ -42,6 +42,7 @@ app-root.dyslexic-font * {
 }
 body {
   margin: 0;
+  line-height: 1.45;
 }
 button,
 input,
@@ -59,16 +60,24 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible,
+summary:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid #3957d7;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 a {
   color: inherit;
+  text-decoration: none;
 }
 ::selection {
   background: #dce4ff;
   color: #172448;
+}
+h1,
+h2,
+h3 {
+  font-family: Manrope, system-ui, sans-serif;
+  overflow-wrap: anywhere;
 }
 .logo {
   display: inline-grid;
@@ -80,6 +89,9 @@ a {
   background: var(--blue);
   color: #fff;
   font: 24px system-ui;
+}
+.logo::before {
+  content: '☀';
 }
 .page-head,
 .section-head {
@@ -109,11 +121,14 @@ a {
   font-size: 11px;
   letter-spacing: 0.14em;
   font-weight: 800;
-  color: #344bb4;
+  color: var(--accent);
 }
 .primary,
 .secondary,
 .hero-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 42px;
   padding: 9px 15px;
   border-radius: 9px;
@@ -129,9 +144,12 @@ a {
   background: #263ba8;
 }
 .secondary {
-  border: 1px solid #d9e1fb;
-  color: #2c45b6;
-  background: #f4f6ff;
+  border: 1px solid var(--line);
+  color: var(--accent);
+  background: var(--light);
+}
+.secondary:hover:enabled {
+  background: var(--light-hover);
 }
 .section-head {
   margin-bottom: 14px;
@@ -156,9 +174,9 @@ a {
 }
 select,
 input {
-  border: 1px solid #ccd5e5;
+  border: 1px solid var(--field-line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--field);
   color: var(--ink);
   padding: 9px 10px;
 }
@@ -180,7 +198,7 @@ select {
 .metrics div {
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--surface);
 }
 .card {
   display: flex;
@@ -190,48 +208,20 @@ select {
   min-height: 175px;
   box-shadow: 0 2px 8px #17244808;
 }
+.card p {
+  font-size: 14px;
+}
 .card-link,
 .back {
-  color: #2b43b7;
+  color: var(--accent);
   font-weight: 700;
   text-align: left;
   padding: 5px 0;
-}
-
-body {
-  line-height: 1.45;
-}
-a {
-  text-decoration: none;
-}
-h1,
-h2,
-h3 {
-  overflow-wrap: anywhere;
-}
-.logo::before {
-  content: '☀';
-}
-.primary,
-.secondary,
-.hero-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.primary:hover {
-  background: #263ba8;
-}
-.card p {
-  font-size: 14px;
 }
 .card-link:hover,
 .back:hover,
 footer a:hover {
   text-decoration: underline;
-}
-.secondary:hover:enabled {
-  background: #e6ebff;
 }
 .search-form label,
 .login-panel label {
@@ -258,120 +248,17 @@ footer a:hover {
   }
 }
 
-app-hourly-strip ol {
-  position: relative;
-}
-/* Shared theme for routed views. */
+/* Everything else follows the theme variables in app.css; these colors are one-offs. */
 app-root.dark main.shell {
-  :is(
-    .login-panel,
-    .search-form,
-    .card,
-    app-location-results li,
-    .panel,
-    .hour,
-    app-api-status .message,
-    input,
-    select
-  ) {
-    background: var(--surface);
+  .add-tile {
+    border-color: var(--line);
+  }
+  .dry-message {
+    background: var(--subtle);
     border-color: var(--line);
     color: var(--ink);
-  }
-  :is(input, select) {
-    background: #101b2e;
-    border-color: #637795;
-  }
-  :is(.current, .aspect, .secondary, .add-tile, app-location-results button) {
-    background: var(--light);
-    border-color: var(--line);
-  }
-  :is(
-    .eyebrow,
-    .secondary,
-    .card-link,
-    .remove,
-    .back,
-    .add-tile,
-    .condition-icon,
-    .precipitation,
-    app-location-results button
-  ) {
-    color: var(--accent);
-  }
-  :is(.secondary, .add-tile, .remove, app-location-results button):enabled:hover,
-  .add-tile:hover {
-    background: var(--hover);
-  }
-  :is(
-    .location p,
-    .current h2,
-    .condition,
-    .high-low,
-    .aspect dt,
-    .time,
-    .daily-header p,
-    .daily-date,
-    .precipitation-label,
-    .temperature-label,
-    .temperature-low
-  ) {
-    color: var(--muted);
-  }
-  :is(
-    .daily-header h2,
-    .daily-day,
-    .condition-description,
-    .daily-precipitation strong,
-    .temperature-high
-  ) {
-    color: var(--ink);
-  }
-  .daily-row {
-    border-color: var(--line);
-  }
-  :is(.field-error, .search-error, .login-panel .error, app-api-status .message.error) {
-    color: #ffa6b3;
-  }
-  :focus-visible {
-    outline-color: #9ebaff;
-  }
-}
-
-app-root.dark main.shell app-precipitation-map {
-  color: var(--ink);
-  :is(.map-card, .table-section, .not-found, app-map-controls section, td, th) {
-    background: var(--surface);
-    border-color: var(--line);
-    color: var(--ink);
-  }
-  :is(.forecast-badge, .timeline, .layers, .dry-message, thead th, tbody th) {
-    background: var(--light);
-    border-color: var(--line);
-    color: var(--ink);
-  }
-  :is(
-    .map-summary,
-    .compass,
-    .page-heading p,
-    .table-section p,
-    .ends,
-    .layers button,
-    .not-found p
-  ) {
-    color: var(--muted);
-  }
-  .table-section summary {
-    color: var(--accent);
-  }
-  .layers button[aria-pressed='true'] {
-    background: var(--surface);
-    color: var(--accent);
   }
   .map-cell {
     border-color: #6a7890;
-  }
-  .city-value {
-    outline-color: var(--accent);
   }
 }
