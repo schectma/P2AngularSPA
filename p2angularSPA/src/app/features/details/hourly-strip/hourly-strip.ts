@@ -37,6 +37,8 @@ const MIN_PRECIPITATION_CHANCE = 20;
   `,
   styles: `
     .strip {
+      /* Contains the absolutely positioned visually-hidden labels so they don't widen the page. */
+      position: relative;
       display: flex;
       gap: 0.5rem;
       margin: 0;
@@ -46,11 +48,6 @@ const MIN_PRECIPITATION_CHANCE = 20;
       scroll-snap-type: x mandatory;
     }
 
-    .strip:focus-visible {
-      outline: 2px solid #334bc7;
-      outline-offset: 2px;
-    }
-
     .hour {
       display: flex;
       flex: 0 0 4.5rem;
@@ -58,14 +55,14 @@ const MIN_PRECIPITATION_CHANCE = 20;
       align-items: center;
       gap: 0.375rem;
       padding: 0.75rem 0.25rem;
-      border: 1px solid #d8e4ed;
+      border: 1px solid var(--line);
       border-radius: 0.75rem;
-      background: #fff;
+      background: var(--surface);
       scroll-snap-align: start;
     }
 
     .time {
-      color: #52617a;
+      color: var(--muted);
       font-size: 0.875rem;
       white-space: nowrap;
     }
@@ -75,7 +72,7 @@ const MIN_PRECIPITATION_CHANCE = 20;
     }
 
     .precipitation {
-      color: #1d5fa8;
+      color: var(--accent);
       font-size: 0.875rem;
       font-weight: 700;
     }
