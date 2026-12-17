@@ -10,6 +10,15 @@
   --surface: #fff;
   --hover: #f3f5f9;
   --accent: #293fb0;
+  --light-hover: #e6ebff;
+  --subtle: #f3f5f9;
+  --field: #fff;
+  /* Input borders need 3:1 against the page (WCAG 1.4.11). */
+  --field-line: #7d8aa1;
+  --focus: #3957d7;
+  --danger: #a02235;
+  --danger-surface: #fdeced;
+  --danger-line: #e3a3a6;
 }
 :host(.dark) {
   color-scheme: dark;
@@ -20,6 +29,14 @@
   --light: #233458;
   --hover: #2c3e60;
   --accent: #a9bfff;
+  --light-hover: #2c3e60;
+  --subtle: #233458;
+  --field: #101b2e;
+  --field-line: #637795;
+  --focus: #9ebaff;
+  --danger: #ffa6b3;
+  --danger-surface: #182337;
+  --danger-line: #34435c;
   color: var(--ink);
   background: #0e1626;
 }
@@ -175,6 +192,9 @@ nav a.section-active {
   }
   .actions {
     grid-column: 2;
+    /* Lets the toggles drop below the account button instead of squeezing it to one letter wide. */
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
   nav .account {
     padding-inline: 5px;

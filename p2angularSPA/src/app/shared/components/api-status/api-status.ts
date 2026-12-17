@@ -28,22 +28,22 @@ import type { ApiState } from '../../../core/models/api-state.model';
       gap: 0.75rem;
       margin: 0 0 1rem;
       padding: 1rem;
-      border: 1px solid #d8e4ed;
+      border: 1px solid var(--line);
       border-radius: 0.625rem;
-      background: #fff;
+      background: var(--surface);
     }
 
     .error {
-      border-color: #e3a3a6;
-      background: #fdeced;
-      color: #8a1c22;
+      border-color: var(--danger-line);
+      background: var(--danger-surface);
+      color: var(--danger);
     }
 
     .spinner {
       width: 1.25rem;
       height: 1.25rem;
-      border: 3px solid #d8e4ed;
-      border-top-color: #17578d;
+      border: 3px solid var(--line);
+      border-top-color: var(--accent);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }

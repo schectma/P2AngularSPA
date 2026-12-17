@@ -6,7 +6,7 @@ section {
   display: grid;
   gap: 20px;
   padding: 20px;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -21,7 +21,7 @@ li,
 }
 .layers {
   padding: 4px;
-  background: #f0f3f9;
+  background: var(--subtle);
   border-radius: 11px;
   gap: 4px;
   flex-wrap: wrap;
@@ -35,18 +35,18 @@ button {
 }
 .layers button {
   flex: 1;
-  color: #42506a;
+  color: var(--muted);
   background: transparent;
 }
 .layers button[aria-pressed='true'] {
-  background: white;
-  color: #293fb0;
+  background: var(--surface);
+  color: var(--accent);
   box-shadow: 0 1px 4px #192d5426;
 }
 .timeline {
   gap: 12px;
   padding: 12px;
-  background: #f2f5fb;
+  background: var(--subtle);
   border-radius: 16px;
   container-type: inline-size;
 }
@@ -149,14 +149,14 @@ button {
   cursor: pointer;
 }
 .track:has(input:focus-visible) .thumb {
-  outline: 3px solid #203884;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 .ends {
   position: relative;
   margin-inline: 10px;
   justify-content: space-between;
-  color: #455473;
+  color: var(--muted);
   font-size: 12px;
   font-weight: 600;
 }

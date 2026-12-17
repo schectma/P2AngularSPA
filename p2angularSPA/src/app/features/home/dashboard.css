@@ -61,25 +61,20 @@
 .add-tile {
   min-height: 155px;
   border: 1px dashed #aab9e5;
-  background: #edf1fb;
+  background: var(--light);
   display: grid;
   place-content: center;
   justify-items: center;
   gap: 6px;
-  color: #273e9e;
-}
-.add-tile small {
-  color: #52617d;
-}
-.add-tile > span {
-  font-size: 22px;
-  background: #e0e7ff;
+  color: var(--accent);
 }
 
-.hero-action:hover,
+.hero-action:hover {
+  background: #e6ebff;
+}
 .remove:hover,
 .add-tile:hover {
-  background: #e6ebff;
+  background: var(--light-hover);
 }
 .cities {
   margin-top: 30px;
@@ -119,7 +114,7 @@
   border: 0;
   border-radius: 9px;
   background: var(--light);
-  color: var(--blue);
+  color: var(--accent);
   font-size: 22px;
 }
 @media (max-width: 620px) {

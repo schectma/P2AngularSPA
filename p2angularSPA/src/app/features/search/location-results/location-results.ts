@@ -17,6 +17,7 @@ import type { GeoLocation } from '../../../core/models/location.model';
               {{ location.country }}
             </p>
             <button
+              class="secondary"
               type="button"
               [disabled]="!canSave()"
               [attr.aria-label]="
