@@ -29,7 +29,7 @@
 }
 .field-error,
 .search-error {
-  color: #a02235;
+  color: var(--danger);
 }
 [role='status'] p,
 .save-status {
