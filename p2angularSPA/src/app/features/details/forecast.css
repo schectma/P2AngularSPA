@@ -109,13 +109,17 @@ section + section {
 
 .high-low {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: clamp(0.5rem, 3vw, 1rem);
+  gap: 0.25rem clamp(0.5rem, 3vw, 1rem);
   margin: 0;
   color: var(--muted);
   font-size: clamp(0.75rem, 3.2vw, 0.875rem);
   font-weight: 600;
+}
+
+/* Each reading stays on one line; the row wraps between readings. */
+.high-low span {
   white-space: nowrap;
 }
 
@@ -137,6 +141,10 @@ section + section {
   border-radius: 0.625rem;
   background: var(--light);
   text-align: center;
+  min-width: 0;
+  /* Long labels like "Precipitation" hyphenate rather than overflow narrow tiles. */
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .aspect dt {
