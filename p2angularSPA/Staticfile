@@ -1,0 +1,2 @@
+root: dist/p2angularSPA/browser
+index_fallback: true
